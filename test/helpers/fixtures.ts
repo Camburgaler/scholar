@@ -2,10 +2,76 @@
  * Test fixtures for consistent test data
  */
 import type Armor from "@/lib/interfaces/armor";
+import EquippedRings from "@/lib/interfaces/equippedRings";
 import Infusion from "@/lib/interfaces/infusion";
 import type Weapon from "@/lib/interfaces/weapon";
+import AttackPowerTypeMap from "@/lib/types/attackPowerTypeMap";
 import type AttributeMap from "@/lib/types/attributeMap";
 import type StatMap from "@/lib/types/statMap";
+
+// Minimal infusion fixture
+export function createMockInfusion(overrides?: Partial<Infusion>): Infusion {
+    return {
+        Name: "Standard",
+        Damages: {
+            Physical: {
+                Intercept: 100,
+                Slope: 1,
+            },
+        },
+        Scaling: {
+            Level00: {
+                PhysicalByStrength: 0.5,
+                PhysicalByDexterity: 0.5,
+            },
+            Level01: {
+                PhysicalByStrength: 0.55,
+                PhysicalByDexterity: 0.55,
+            },
+            Level02: {
+                PhysicalByStrength: 0.6,
+                PhysicalByDexterity: 0.6,
+            },
+            Level03: {
+                PhysicalByStrength: 0.65,
+                PhysicalByDexterity: 0.65,
+            },
+            Level04: {
+                PhysicalByStrength: 0.7,
+                PhysicalByDexterity: 0.7,
+            },
+            Level05: {
+                PhysicalByStrength: 0.75,
+                PhysicalByDexterity: 0.75,
+            },
+            Level06: {
+                PhysicalByStrength: 0.8,
+                PhysicalByDexterity: 0.8,
+            },
+            Level07: {
+                PhysicalByStrength: 0.85,
+                PhysicalByDexterity: 0.85,
+            },
+            Level08: {
+                PhysicalByStrength: 0.9,
+                PhysicalByDexterity: 0.9,
+            },
+            Level09: {
+                PhysicalByStrength: 0.95,
+                PhysicalByDexterity: 0.95,
+            },
+            Level10: {
+                PhysicalByStrength: 1,
+                PhysicalByDexterity: 1,
+            },
+        },
+        BaseDamageScaling: 1,
+        DamageRates: {
+            Physical: 1,
+        },
+        ...overrides,
+    } as Infusion;
+}
 
 // Minimal weapon fixture
 export function createMockWeapon(overrides?: Partial<Weapon>): Weapon {
@@ -19,63 +85,7 @@ export function createMockWeapon(overrides?: Partial<Weapon>): Weapon {
         Modifiers: [],
         Durability: 100,
         RepairCost: 100,
-        Infusions: [
-            {
-                Name: "Standard",
-                Damages: {
-                    Physical: {
-                        Intercept: 100,
-                        Slope: 0,
-                    },
-                },
-                Scaling: {
-                    Level00: {
-                        PhysicalByStrength: 0.5,
-                        PhysicalByDexterity: 0.5,
-                    },
-                    Level01: {
-                        PhysicalByStrength: 0.55,
-                        PhysicalByDexterity: 0.55,
-                    },
-                    Level02: {
-                        PhysicalByStrength: 0.6,
-                        PhysicalByDexterity: 0.6,
-                    },
-                    Level03: {
-                        PhysicalByStrength: 0.65,
-                        PhysicalByDexterity: 0.65,
-                    },
-                    Level04: {
-                        PhysicalByStrength: 0.7,
-                        PhysicalByDexterity: 0.7,
-                    },
-                    Level05: {
-                        PhysicalByStrength: 0.75,
-                        PhysicalByDexterity: 0.75,
-                    },
-                    Level06: {
-                        PhysicalByStrength: 0.8,
-                        PhysicalByDexterity: 0.8,
-                    },
-                    Level07: {
-                        PhysicalByStrength: 0.85,
-                        PhysicalByDexterity: 0.85,
-                    },
-                    Level08: {
-                        PhysicalByStrength: 0.9,
-                        PhysicalByDexterity: 0.9,
-                    },
-                    Level09: {
-                        PhysicalByStrength: 0.95,
-                        PhysicalByDexterity: 0.95,
-                    },
-                    Level10: {
-                        PhysicalByStrength: 1,
-                        PhysicalByDexterity: 1,
-                    },
-                },
-            } as Infusion,
-        ],
+        Infusions: [createMockInfusion()],
         ...overrides,
     };
 }
@@ -150,6 +160,32 @@ export function createMockArmor(overrides?: Partial<Armor>): Armor {
         RepairCost: 100,
         ...overrides,
     };
+}
+
+export function emptyDamages(): AttackPowerTypeMap<number> {
+    return {
+        Physical: 0,
+        Magic: 0,
+        Lightning: 0,
+        Fire: 0,
+        Dark: 0,
+        Poison: 0,
+        Bleed: 0,
+        Petrify: 0,
+        Curse: 0,
+    };
+}
+
+export function createMockRings(): EquippedRings {
+    const ring = {
+        Name: "Ring",
+        Weight: 0,
+        Modifiers: [],
+        ItemDiscovery: 0,
+        Durability: 100,
+        RepairCost: 0,
+    } as unknown as EquippedRings[0];
+    return { 0: ring, 1: ring, 2: ring, 3: ring };
 }
 
 // Attribute score mapping fixture

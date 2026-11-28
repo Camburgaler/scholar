@@ -6,7 +6,6 @@ import Infusion from "@/lib/interfaces/infusion";
 import Modifier from "@/lib/interfaces/modifier";
 import { Scaling, ScalingFactors } from "@/lib/interfaces/scaling";
 import Weapon from "@/lib/interfaces/weapon";
-import { ringsActiveEffects } from "@/lib/scripts/equippedRings";
 import { reinforcedValue } from "@/lib/scripts/slopeIntercept";
 import { calculateStatDisplayValue } from "@/lib/scripts/statCalculation";
 import AttackPowerTypeMap, {
@@ -25,7 +24,7 @@ import { UUID } from "crypto";
  */
 class EquippedWeapon {
     private _id: UUID = "00000000-0000-0000-0000-000000000000";
-    private _data: Weapon = Weapons[0];
+    private _data: Weapon = structuredClone(Weapons[0]);
 
     public reinforcementLevel: number = 0;
     public infusionKey: InfusionMapKey = "Standard";
@@ -43,7 +42,7 @@ class EquippedWeapon {
 
     public static fromWeapon(weapon: Weapon): EquippedWeapon {
         const equippedWeapon = new EquippedWeapon();
-        equippedWeapon._data = weapon;
+        equippedWeapon._data = structuredClone(weapon);
 
         if (weapon.Name === "Fists") {
             equippedWeapon._id = "00000000-0000-0000-0000-000000000000";
@@ -102,14 +101,14 @@ class EquippedWeapon {
 
     public copyFrom(equippedWeapon: EquippedWeapon) {
         this._id = equippedWeapon._id;
-        this._data = equippedWeapon._data;
+        this._data = structuredClone(equippedWeapon._data);
         this.reinforcementLevel = equippedWeapon.reinforcementLevel;
         this.infusionKey = equippedWeapon.infusionKey;
     }
 
     // PUBLIC METHODS
 
-    public baseDamage(): AttackPowerTypeMap<number> {
+    public get baseDamage(): AttackPowerTypeMap<number> {
         const damages: AttackPowerTypeMap<number> = {
             Physical: 0,
             Magic: 0,
@@ -150,7 +149,6 @@ class EquippedWeapon {
         equippedRings: EquippedRings,
         equippedWeapons: WeaponSlots,
     ): AttackPowerTypeMap<number> {
-        const baseDamage = this.baseDamage();
         const damages: AttackPowerTypeMap<number> = {
             Physical: 0,
             Magic: 0,
@@ -162,15 +160,14 @@ class EquippedWeapon {
             Petrify: 0,
             Curse: 0,
         };
-        const scales: ScalingFactors = this.scaling;
-        const activeEffects = [
-            ...ringsActiveEffects(equippedRings),
-            ...equippedArmor.activeEffects(),
-            ...equippedWeapons.activeEffects(),
-        ];
+        // const specialEffects = [
+        //     ...ringsActiveEffects(equippedRings),
+        //     ...equippedArmor.activeEffects,
+        //     ...equippedWeapons.activeEffects(),
+        // ].filter((effect) => effect.TargetType == "special");
 
         // Physical
-        if (baseDamage.Physical) {
+        if (this.baseDamage.Physical) {
             damages.Physical +=
                 calculateStatDisplayValue(
                     "PhysicalAttackPowerByStrength",
@@ -178,7 +175,7 @@ class EquippedWeapon {
                     equippedArmor,
                     equippedRings,
                     equippedWeapons,
-                ) * scales.PhysicalByStrength;
+                ) * this.scaling.PhysicalByStrength;
             damages.Physical +=
                 calculateStatDisplayValue(
                     "PhysicalAttackPowerByDexterity",
@@ -186,9 +183,9 @@ class EquippedWeapon {
                     equippedArmor,
                     equippedRings,
                     equippedWeapons,
-                ) * scales.PhysicalByDexterity;
+                ) * this.scaling.PhysicalByDexterity;
             if (this.infusionKey === "Enchanted") {
-                // Enchanted infusion scales physical damage by Intelligence
+                // Enchanted infusion this.scaling physical damage by Intelligence
                 damages.Physical +=
                     calculateStatDisplayValue(
                         "AttackPowerMagic",
@@ -196,21 +193,19 @@ class EquippedWeapon {
                         equippedArmor,
                         equippedRings,
                         equippedWeapons,
-                    ) * scales.PhysicalByEnchant;
+                    ) * this.scaling.PhysicalByEnchant;
             }
-            activeEffects.forEach((effect) => {
-                if (effect.TargetType === "special") {
-                    switch (
-                        effect.SpEffect
-                        // TODO: Handle special effects that scale physical damage
-                    ) {
-                    }
-                }
-            });
+            // specialEffects.forEach((effect) => {
+            //     switch (
+            //         effect.SpEffect
+            //         // TODO: Handle special effects that scale physical damage
+            //     ) {
+            //     }
+            // });
         }
 
         // Magic
-        if (baseDamage.Magic) {
+        if (this.baseDamage.Magic) {
             damages.Magic +=
                 calculateStatDisplayValue(
                     "AttackPowerMagic",
@@ -218,11 +213,11 @@ class EquippedWeapon {
                     equippedArmor,
                     equippedRings,
                     equippedWeapons,
-                ) * scales.Magic;
+                ) * this.scaling.Magic;
         }
 
         // Lightning
-        if (baseDamage.Lightning) {
+        if (this.baseDamage.Lightning) {
             damages.Lightning +=
                 calculateStatDisplayValue(
                     "AttackPowerLightning",
@@ -230,11 +225,11 @@ class EquippedWeapon {
                     equippedArmor,
                     equippedRings,
                     equippedWeapons,
-                ) * scales.Lightning;
+                ) * this.scaling.Lightning;
         }
 
         // Fire
-        if (baseDamage.Fire) {
+        if (this.baseDamage.Fire) {
             damages.Fire +=
                 calculateStatDisplayValue(
                     "AttackPowerFire",
@@ -242,11 +237,11 @@ class EquippedWeapon {
                     equippedArmor,
                     equippedRings,
                     equippedWeapons,
-                ) * scales.Fire;
+                ) * this.scaling.Fire;
         }
 
         // Dark
-        if (baseDamage.Dark) {
+        if (this.baseDamage.Dark) {
             damages.Dark +=
                 calculateStatDisplayValue(
                     "AttackPowerDark",
@@ -254,11 +249,11 @@ class EquippedWeapon {
                     equippedArmor,
                     equippedRings,
                     equippedWeapons,
-                ) * scales.Dark;
+                ) * this.scaling.Dark;
         }
 
         // Poison
-        if (baseDamage.Poison) {
+        if (this.baseDamage.Poison) {
             damages.Poison! +=
                 calculateStatDisplayValue(
                     "AttackPowerPoison",
@@ -266,11 +261,11 @@ class EquippedWeapon {
                     equippedArmor,
                     equippedRings,
                     equippedWeapons,
-                ) * scales.Poison!;
+                ) * this.scaling.Poison!;
         }
 
         // Bleed
-        if (baseDamage.Bleed) {
+        if (this.baseDamage.Bleed) {
             damages.Bleed! +=
                 calculateStatDisplayValue(
                     "AttackPowerBleed",
@@ -278,7 +273,7 @@ class EquippedWeapon {
                     equippedArmor,
                     equippedRings,
                     equippedWeapons,
-                ) * scales.Bleed!;
+                ) * this.scaling.Bleed!;
         }
 
         return damages;
@@ -290,7 +285,7 @@ class EquippedWeapon {
         equippedArmor: ArmorSet,
         equippedRings: EquippedRings,
     ): AttackPowerTypeMap<number> {
-        const damages: AttackPowerTypeMap<number> = this.baseDamage();
+        const damages: AttackPowerTypeMap<number> = this.baseDamage;
         const scaling: AttackPowerTypeMap<number> = this.scalingDamage(
             virtualAttributes,
             equippedArmor,

@@ -41,32 +41,32 @@ export default class WeaponSlots {
     /**
      * @member LeftHandWeaponPrimary: The left hand primary weapon. {@link EquippedWeapon}
      */
-    public leftPrimary: EquippedWeapon = new EquippedWeapon();
+    public leftPrimary = new EquippedWeapon();
 
     /**
      * @member LeftHandWeaponSecondary: The left hand secondary weapon. {@link EquippedWeapon}
      */
-    public leftSecondary: EquippedWeapon = new EquippedWeapon();
+    public leftSecondary = new EquippedWeapon();
 
     /**
      * @member LeftHandWeaponTertiary: The left hand tertiary weapon. {@link EquippedWeapon}
      */
-    public leftTertiary: EquippedWeapon = new EquippedWeapon();
+    public leftTertiary = new EquippedWeapon();
 
     /**
      * @member RightHandWeaponPrimary: The right hand primary weapon. {@link EquippedWeapon}
      */
-    public rightPrimary: EquippedWeapon = new EquippedWeapon();
+    public rightPrimary = new EquippedWeapon();
 
     /**
      * @member RightHandWeaponSecondary: The right hand secondary weapon. {@link EquippedWeapon}
      */
-    public rightSecondary: EquippedWeapon = new EquippedWeapon();
+    public rightSecondary = new EquippedWeapon();
 
     /**
      * @member RightHandWeaponTertiary: The right hand tertiary weapon. {@link EquippedWeapon}
      */
-    public rightTertiary: EquippedWeapon = new EquippedWeapon();
+    public rightTertiary = new EquippedWeapon();
 
     // STATIC METHODS
 

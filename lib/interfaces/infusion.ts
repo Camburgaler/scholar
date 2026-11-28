@@ -1,6 +1,7 @@
 import { Scaling } from "@/lib/interfaces/scaling";
 import SlopeIntercept from "@/lib/interfaces/slopeIntercept";
 import AttackPowerTypeMap from "@/lib/types/attackPowerTypeMap";
+import { InfusionMapKey } from "@/lib/types/infusionMap";
 
 /**
  * @interface Infusion
@@ -10,7 +11,7 @@ import AttackPowerTypeMap from "@/lib/types/attackPowerTypeMap";
  * @member Scaling - The stat scaling rate for the infusion. {@link Scaling}
  */
 export interface Infusion {
-    Name: string;
+    Name: InfusionMapKey;
     Damages: AttackPowerTypeMap<SlopeIntercept>;
     Scaling: Scaling;
     DamageRates: AttackPowerTypeMap<number>;
