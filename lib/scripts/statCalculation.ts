@@ -1015,7 +1015,7 @@ export function calculateStatDisplayValue(
     [
         ...equippedArmor.activeEffects,
         ...ringsActiveEffects(equippedRings),
-        ...equippedWeapons.activeEffects(),
+        ...equippedWeapons.activeEffects,
     ]
         .filter(
             (effect) =>

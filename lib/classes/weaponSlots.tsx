@@ -41,32 +41,32 @@ export default class WeaponSlots {
     /**
      * @member LeftHandWeaponPrimary: The left hand primary weapon. {@link EquippedWeapon}
      */
-    public leftPrimary = new EquippedWeapon();
+    private _leftPrimary = new EquippedWeapon();
 
     /**
      * @member LeftHandWeaponSecondary: The left hand secondary weapon. {@link EquippedWeapon}
      */
-    public leftSecondary = new EquippedWeapon();
+    private _leftSecondary = new EquippedWeapon();
 
     /**
      * @member LeftHandWeaponTertiary: The left hand tertiary weapon. {@link EquippedWeapon}
      */
-    public leftTertiary = new EquippedWeapon();
+    private _leftTertiary = new EquippedWeapon();
 
     /**
      * @member RightHandWeaponPrimary: The right hand primary weapon. {@link EquippedWeapon}
      */
-    public rightPrimary = new EquippedWeapon();
+    private _rightPrimary = new EquippedWeapon();
 
     /**
      * @member RightHandWeaponSecondary: The right hand secondary weapon. {@link EquippedWeapon}
      */
-    public rightSecondary = new EquippedWeapon();
+    private _rightSecondary = new EquippedWeapon();
 
     /**
      * @member RightHandWeaponTertiary: The right hand tertiary weapon. {@link EquippedWeapon}
      */
-    public rightTertiary = new EquippedWeapon();
+    private _rightTertiary = new EquippedWeapon();
 
     // STATIC METHODS
 
@@ -139,6 +139,54 @@ export default class WeaponSlots {
 
     // GETTERS & SETTERS
 
+    public get leftPrimary(): EquippedWeapon {
+        return this._leftPrimary;
+    }
+
+    public set leftPrimary(weapon: EquippedWeapon) {
+        this._leftPrimary = EquippedWeapon.fromEquippedWeapon(weapon);
+    }
+
+    public get leftSecondary(): EquippedWeapon {
+        return this._leftSecondary;
+    }
+
+    public set leftSecondary(weapon: EquippedWeapon) {
+        this._leftSecondary = EquippedWeapon.fromEquippedWeapon(weapon);
+    }
+
+    public get leftTertiary(): EquippedWeapon {
+        return this._leftTertiary;
+    }
+
+    public set leftTertiary(weapon: EquippedWeapon) {
+        this._leftTertiary = EquippedWeapon.fromEquippedWeapon(weapon);
+    }
+
+    public get rightPrimary(): EquippedWeapon {
+        return this._rightPrimary;
+    }
+
+    public set rightPrimary(weapon: EquippedWeapon) {
+        this._rightPrimary = EquippedWeapon.fromEquippedWeapon(weapon);
+    }
+
+    public get rightSecondary(): EquippedWeapon {
+        return this._rightSecondary;
+    }
+
+    public set rightSecondary(weapon: EquippedWeapon) {
+        this._rightSecondary = EquippedWeapon.fromEquippedWeapon(weapon);
+    }
+
+    public get rightTertiary(): EquippedWeapon {
+        return this._rightTertiary;
+    }
+
+    public set rightTertiary(weapon: EquippedWeapon) {
+        this._rightTertiary = EquippedWeapon.fromEquippedWeapon(weapon);
+    }
+
     public get weight(): number {
         return (
             this.leftPrimary.weight +
@@ -152,15 +200,15 @@ export default class WeaponSlots {
 
     /**
      * @description Copies the {@link WeaponSlots} from another {@link WeaponSlots}.
-     * @param weaponSlots The {@link WeaponSlots} to copy.
+     * @param source The {@link WeaponSlots} to copy.
      */
-    public copyFrom(weaponSlots: WeaponSlots): void {
-        this.leftPrimary = weaponSlots.leftPrimary;
-        this.leftSecondary = weaponSlots.leftSecondary;
-        this.leftTertiary = weaponSlots.leftTertiary;
-        this.rightPrimary = weaponSlots.rightPrimary;
-        this.rightSecondary = weaponSlots.rightSecondary;
-        this.rightTertiary = weaponSlots.rightTertiary;
+    public copyFrom(source: WeaponSlots): void {
+        this.leftPrimary = source.leftPrimary;
+        this.leftSecondary = source.leftSecondary;
+        this.leftTertiary = source.leftTertiary;
+        this.rightPrimary = source.rightPrimary;
+        this.rightSecondary = source.rightSecondary;
+        this.rightTertiary = source.rightTertiary;
     }
 
     /**
@@ -196,7 +244,7 @@ export default class WeaponSlots {
      * @description Gets the ModifierDisplay components for the weapon slots.
      * @returns The {@link ModifierDisplay}s for the weapon slots.
      */
-    public getModifierDisplays() {
+    public get modifierDisplays() {
         const activeEffects: JSX.Element[] = [];
         let isOddRow = true;
 
@@ -274,7 +322,7 @@ export default class WeaponSlots {
      * @description Gets the active effects of the weapon slots.
      * @returns The active effects of the weapon slots. Array of {@link Modifier}s.
      */
-    public activeEffects(): Modifier[] {
+    public get activeEffects(): Modifier[] {
         const activeEffects: Modifier[] = [];
 
         this.leftPrimary.modifiers.forEach((modifier) => {
@@ -305,18 +353,21 @@ export default class WeaponSlots {
     }
 
     public getSlotById(id: UUID): WeaponEquipSlot | undefined {
-        return this.leftPrimary.id === id
-            ? "leftPrimary"
-            : this.leftSecondary.id === id
-              ? "leftSecondary"
-              : this.leftTertiary.id === id
-                ? "leftTertiary"
-                : this.rightPrimary.id === id
-                  ? "rightPrimary"
-                  : this.rightSecondary.id === id
-                    ? "rightSecondary"
-                    : this.rightTertiary.id === id
-                      ? "rightTertiary"
-                      : undefined;
+        switch (id) {
+            case this.leftPrimary.id:
+                return "leftPrimary";
+            case this.leftSecondary.id:
+                return "leftSecondary";
+            case this.leftTertiary.id:
+                return "leftTertiary";
+            case this.rightPrimary.id:
+                return "rightPrimary";
+            case this.rightSecondary.id:
+                return "rightSecondary";
+            case this.rightTertiary.id:
+                return "rightTertiary";
+            default:
+                return undefined;
+        }
     }
 }
