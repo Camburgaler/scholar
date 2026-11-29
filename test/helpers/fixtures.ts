@@ -1,9 +1,11 @@
 /**
  * Test fixtures for consistent test data
  */
+import EquippedWeapon from "@/lib/classes/equippedWeapon";
 import type Armor from "@/lib/interfaces/armor";
 import EquippedRings from "@/lib/interfaces/equippedRings";
 import Infusion from "@/lib/interfaces/infusion";
+import Modifier from "@/lib/interfaces/modifier";
 import type Weapon from "@/lib/interfaces/weapon";
 import AttackPowerTypeMap from "@/lib/types/attackPowerTypeMap";
 import type AttributeMap from "@/lib/types/attributeMap";
@@ -88,6 +90,20 @@ export function createMockWeapon(overrides?: Partial<Weapon>): Weapon {
         Infusions: [createMockInfusion()],
         ...overrides,
     };
+}
+
+export function createMockEquippedWeapon(
+    name: string,
+    weight = 1,
+    modifiers: Modifier[] = [],
+) {
+    return EquippedWeapon.fromWeapon(
+        createMockWeapon({
+            Name: name,
+            Weight: weight,
+            Modifiers: modifiers,
+        }),
+    );
 }
 
 // Minimal armor fixture
