@@ -44,12 +44,15 @@ export function ArmorDisplay(props: {
     );
     const slot: ArmorSetKey = label.toLowerCase() as ArmorSetKey;
 
+    // Extract only the relevant armor slot data for effect dependency
+    const equippedArmorSlot = equippedArmorSet.getArmor(slot);
+
     // Effects
     useEffect(() => {
         // when the virtual attributes change, if the new attributes don't meet the current armor requirements, unequip the armor
         if (
             !filterArmor(armorListMap.get(label)!, virtualAttributes).some(
-                (armor) => armor === equippedArmorSet.getArmor(slot).data,
+                (armor) => armor.Name === equippedArmorSlot.data.Name,
             )
         ) {
             setEquippedArmor({
@@ -62,7 +65,7 @@ export function ArmorDisplay(props: {
         }
     }, [
         virtualAttributes,
-        equippedArmorSet,
+        equippedArmorSlot,
         setEquippedArmor,
         slot,
         label,
@@ -115,12 +118,12 @@ export function ArmorDisplay(props: {
                 </select>
                 <select
                     className="flex text-left h-full min-w-15"
-                    value={equippedArmorSet.getArmor(slot).reinforcementLevel}
+                    value={equippedArmorSlot.reinforcementLevel}
                     onChange={(e) =>
                         setEquippedArmor({
                             slot: slot,
                             equippedArmor: {
-                                data: equippedArmorSet.getArmor(slot).data,
+                                data: equippedArmorSlot.data,
                                 reinforcementLevel: Number(e.target.value),
                             },
                         })
@@ -128,8 +131,7 @@ export function ArmorDisplay(props: {
                 >
                     {[
                         ...Array(
-                            equippedArmorSet.getArmor(slot).data
-                                .MaxReinforcementLevel + 1,
+                            equippedArmorSlot.data.MaxReinforcementLevel + 1,
                         ),
                     ].map((_, index) => (
                         <option key={index} value={index}>

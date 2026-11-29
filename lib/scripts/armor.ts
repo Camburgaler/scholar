@@ -15,7 +15,7 @@ export function getArmorByName(armorList: Armor[], name: string): Armor {
  * @description Filter armor by required attributes
  * @param armorList The list of armor pieces to filter. {@link Armor[]}
  * @param attributes The attributes to filter by. {@link AttributeMap<number>}
- * @returns The filtered list of armor pieces. {@link Armor[]}
+ * @returns The list of armor pieces that meet the given attribute requirements. {@link Armor[]}
  */
 export function filterArmor(
     armorList: Armor[],
