@@ -23,7 +23,8 @@ export default defineConfig({
             exclude: [
                 "**/node_modules/**",
                 "**/*.d.ts",
-                // "**/data/**/*.json",
+                // Static game data, not executable code
+                "**/data/**/*.json",
                 // "lib/interfaces/**",
                 // "lib/types/**",
                 "test/**",
@@ -35,10 +36,10 @@ export default defineConfig({
             // Thresholds for CI (will fail if not met)
             thresholds: {
                 global: {
-                    branches: 0, // Start permissive, tighten over time
-                    functions: 0,
-                    lines: 0,
-                    statements: 0,
+                    branches: 90,
+                    functions: 90,
+                    lines: 90,
+                    statements: 90,
                 },
 
                 // Per-file thresholds (enforce on critical files)
