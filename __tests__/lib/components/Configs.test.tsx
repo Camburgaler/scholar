@@ -53,6 +53,18 @@ describe("Configs", () => {
         ).toBe(false);
     });
 
+    it("switches to each wiki target when its radio is selected", () => {
+        renderWithProviders(<Configs />);
+
+        for (const label of ["FextraLife", "Wikidot", "wiki.gg", "Fandom"]) {
+            fireEvent.click(screen.getByLabelText(label));
+
+            expect(
+                (screen.getByLabelText(label) as HTMLInputElement).checked,
+            ).toBe(true);
+        }
+    });
+
     it("renders the weapon sorting panel when the sorting config is weapon", () => {
         renderWithProviders(
             <>

@@ -432,3 +432,45 @@ describe("weaponInventory reducer", () => {
         expect(screen.getByText("count:1")).toBeTruthy();
     });
 });
+
+describe("default dispatch contexts", () => {
+    function NoopDispatchHarness() {
+        const setSortingConfig = useSortingConfigDispatch();
+        const setWeaponSorting = useWeaponSortingDispatch();
+        const setWikiTarget = useWikiTargetDispatch();
+        const setTwoHanding = useTwoHandingDispatch();
+        const setFocusedAttribute = useFocusedAttributeDispatch();
+        const setVirtualAttributes = useVirtualAttributesDispatch();
+        const setEquippedArmorSet = useEquippedArmorSetDispatch();
+        const setEquippedRings = useEquippedRingsDispatch();
+        const setEquippedWeapons = useEquippedWeaponsDispatch();
+        const setWeaponInventory = useWeaponInventoryDispatch();
+
+        return (
+            <button
+                onClick={() => {
+                    setSortingConfig({ value: "weapon" });
+                    setWeaponSorting({} as never);
+                    setWikiTarget({ value: "fextralife" });
+                    setTwoHanding({ value: true });
+                    setFocusedAttribute(null);
+                    setVirtualAttributes(new Map());
+                    setEquippedArmorSet({} as never);
+                    setEquippedRings({} as never);
+                    setEquippedWeapons({} as never);
+                    setWeaponInventory({} as never);
+                }}
+            >
+                call-default-dispatches
+            </button>
+        );
+    }
+
+    it("falls back to the noop default dispatches when no provider is present", () => {
+        render(<NoopDispatchHarness />);
+
+        expect(() =>
+            fireEvent.click(screen.getByText("call-default-dispatches")),
+        ).not.toThrow();
+    });
+});

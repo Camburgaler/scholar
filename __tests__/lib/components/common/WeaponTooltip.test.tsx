@@ -33,7 +33,16 @@ function EquippedWeaponProbe() {
     const equippedWeapons = useEquippedWeapons();
 
     return (
-        <p>{`equipped:${equippedWeapons.rightPrimary.name}`}</p>
+        <p>{`equipped:${[
+            equippedWeapons.leftPrimary,
+            equippedWeapons.rightPrimary,
+            equippedWeapons.leftSecondary,
+            equippedWeapons.rightSecondary,
+            equippedWeapons.leftTertiary,
+            equippedWeapons.rightTertiary,
+        ]
+            .map((weapon) => weapon.name)
+            .join(",")}`}</p>
     );
 }
 
@@ -241,11 +250,211 @@ describe("WeaponTooltip", () => {
 
         fireEvent.focus(screen.getByText("weapon-trigger"));
 
-        expect(screen.getByText("equipped:Fists")).toBeTruthy();
+        expect(
+            screen.getByText("equipped:Fists,Fists,Fists,Fists,Fists,Fists"),
+        ).toBeTruthy();
 
         fireEvent.click(screen.getByText("Right Hand Primary"));
 
-        expect(screen.getByText("equipped:Mock Blade")).toBeTruthy();
+        expect(
+            screen.getByText("equipped:Fists,Mock Blade,Fists,Fists,Fists,Fists"),
+        ).toBeTruthy();
+
+        fireEvent.click(screen.getByText("Left Hand Primary"));
+
+        expect(
+            screen.getByText(
+                "equipped:Mock Blade,Fists,Fists,Fists,Fists,Fists",
+            ),
+        ).toBeTruthy();
+
+        fireEvent.click(screen.getByText("Left Hand Secondary"));
+
+        expect(
+            screen.getByText(
+                "equipped:Fists,Fists,Mock Blade,Fists,Fists,Fists",
+            ),
+        ).toBeTruthy();
+
+        fireEvent.click(screen.getByText("Right Hand Secondary"));
+
+        expect(
+            screen.getByText(
+                "equipped:Fists,Fists,Fists,Mock Blade,Fists,Fists",
+            ),
+        ).toBeTruthy();
+
+        fireEvent.click(screen.getByText("Left Hand Tertiary"));
+
+        expect(
+            screen.getByText(
+                "equipped:Fists,Fists,Fists,Fists,Mock Blade,Fists",
+            ),
+        ).toBeTruthy();
+
+        fireEvent.click(screen.getByText("Right Hand Tertiary"));
+
+        expect(
+            screen.getByText(
+                "equipped:Fists,Fists,Fists,Fists,Fists,Mock Blade",
+            ),
+        ).toBeTruthy();
+
+        unmount();
+    });
+
+    it("renders poison and bleed scaling columns for status infusions", () => {
+        const infusion = createMockInfusion({
+            Name: "Poison",
+            DamageRates: { Physical: 0.7, Poison: 100, Bleed: 50 },
+        });
+        infusion.Scaling.Level00 = {
+            PhysicalByStrength: 0.5,
+            PhysicalByDexterity: 0.5,
+            Poison: 0.3,
+            Bleed: 0.2,
+        } as never;
+        const weapon = makeWeapon({
+            Name: "Venom Blade",
+            Infusions: [infusion],
+        });
+        weapon.infusionKey = "Poison";
+
+        const { unmount } = renderTooltip(weapon);
+
+        fireEvent.focus(screen.getByText("weapon-trigger"));
+
+        expect(screen.getByText("PSN")).toBeTruthy();
+        expect(screen.getByText("BLD")).toBeTruthy();
+        expect(screen.getByText("0.15")).toBeTruthy();
+        expect(screen.getByText("0.10")).toBeTruthy();
+
+        unmount();
+    });
+
+    it("uses the shared Majestic Greatsword link on every wiki target", () => {
+        const { unmount } = renderTooltip(
+            makeWeapon({ Name: "Majestic Greatsword (Right Hand)" }),
+        );
+
+        fireEvent.focus(screen.getByText("weapon-trigger"));
+
+        const link = screen.getByText(/Wiki/).closest("a") as HTMLAnchorElement;
+
+        expect(link.getAttribute("href")).toBe(
+            "https://darksouls2.wiki.gg/wiki/Majestic_Greatsword",
+        );
+
+        fireEvent.click(screen.getByText("set-fextralife"));
+        expect(link.getAttribute("href")).toBe(
+            "https://darksouls2.wiki.fextralife.com/Majestic_Greatsword",
+        );
+
+        fireEvent.click(screen.getByText("set-wikidot"));
+        expect(link.getAttribute("href")).toBe(
+            "https://darksouls2.wikidot.com/majestic-greatsword",
+        );
+
+        fireEvent.click(screen.getByText("set-fandom"));
+        expect(link.getAttribute("href")).toBe(
+            "https://darksouls.fandom.com/wiki/Majestic_Greatsword",
+        );
+
+        unmount();
+    });
+
+    it("renders every damage type column for a full-damage raw infusion", () => {
+        const infusion = createMockInfusion({
+            Name: "Raw",
+            DamageRates: {
+                Physical: 1,
+                Magic: 1,
+                Fire: 1,
+                Lightning: 1,
+                Dark: 1,
+                Poison: 1,
+                Bleed: 1,
+            },
+        });
+        infusion.Scaling.Level00 = {
+            PhysicalByStrength: 0.5,
+            PhysicalByDexterity: 0.5,
+            Magic: 0.4,
+            Fire: 0.35,
+            Lightning: 0.3,
+            Dark: 0.25,
+            Poison: 0.2,
+            Bleed: 0.1,
+        } as never;
+        const weapon = makeWeapon({
+            Name: "Chaos Blade",
+            Infusions: [infusion],
+        });
+        weapon.infusionKey = "Raw";
+
+        const { unmount } = renderTooltip(weapon);
+
+        fireEvent.focus(screen.getByText("weapon-trigger"));
+
+        expect(screen.getByText("STR")).toBeTruthy();
+        expect(screen.getByText("DEX")).toBeTruthy();
+        expect(screen.getByText("MGC")).toBeTruthy();
+        expect(screen.getByText("FIR")).toBeTruthy();
+        expect(screen.getByText("LTG")).toBeTruthy();
+        expect(screen.getByText("DRK")).toBeTruthy();
+        expect(screen.getByText("PSN")).toBeTruthy();
+        expect(screen.getByText("BLD")).toBeTruthy();
+        expect(screen.getAllByText("0.50").length).toBe(2);
+        expect(screen.getByText("0.40")).toBeTruthy();
+        expect(screen.getByText("0.35")).toBeTruthy();
+        expect(screen.getByText("0.30")).toBeTruthy();
+        expect(screen.getByText("0.25")).toBeTruthy();
+        expect(screen.getByText("0.20")).toBeTruthy();
+        expect(screen.getByText("0.10")).toBeTruthy();
+
+        unmount();
+    });
+
+    it("renders every damage type column for a non-standard infusion", () => {
+        const infusion = createMockInfusion({
+            Name: "Dark",
+            DamageRates: {
+                Physical: 0.5,
+                Dark: 1,
+                Magic: 0.5,
+                Fire: 0.5,
+                Lightning: 0.5,
+                Poison: 0.5,
+                Bleed: 0.5,
+            },
+        });
+        infusion.Scaling.Level00 = {
+            PhysicalByStrength: 0.5,
+            PhysicalByDexterity: 0.5,
+            Magic: 0.4,
+            Fire: 0.35,
+            Lightning: 0.3,
+            Dark: 0.25,
+            Poison: 0.2,
+            Bleed: 0.1,
+        } as never;
+        const weapon = makeWeapon({
+            Name: "Shadow Blade",
+            Infusions: [infusion],
+        });
+        weapon.infusionKey = "Dark";
+
+        const { unmount } = renderTooltip(weapon);
+
+        fireEvent.focus(screen.getByText("weapon-trigger"));
+
+        expect(screen.getAllByText("0.25").length).toBe(2);
+        expect(screen.getByText("0.20")).toBeTruthy();
+        expect(screen.getByText("0.17")).toBeTruthy();
+        expect(screen.getByText("0.15")).toBeTruthy();
+        expect(screen.getByText("0.12")).toBeTruthy();
+        expect(screen.getByText("0.10")).toBeTruthy();
+        expect(screen.getByText("0.05")).toBeTruthy();
 
         unmount();
     });

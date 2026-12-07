@@ -22,6 +22,9 @@ function WeaponSortingProbe() {
             physicalDamage: config.enabledDamageTypes.Physical,
             axeCategory: config.enabledCategories.Axe,
             bowCategory: config.enabledCategories.Bow,
+            smallShieldCategory: config.enabledCategories["Small Shield"],
+            greatshieldCategory: config.enabledCategories.Greatshield,
+            handsCategory: config.enabledCategories.Hands,
         })}`}</p>
     );
 }
@@ -258,5 +261,50 @@ describe("WeaponSorting", () => {
         fireEvent.click(screen.getByText("Bow").nextSibling as Element);
 
         expect(probeValue("bowCategory")).toBe(true);
+    });
+});
+describe("WeaponSorting categories", () => {
+    it("enables and disables every category group with the ALL and NONE buttons", () => {
+        renderWeaponSorting();
+
+        screen
+            .getAllByRole("button", { name: "ALL" })
+            .forEach((button) => fireEvent.click(button));
+
+        expect(probeValue("axeCategory")).toBe(true);
+        expect(probeValue("bowCategory")).toBe(true);
+
+        screen
+            .getAllByRole("button", { name: "NONE" })
+            .forEach((button) => fireEvent.click(button));
+
+        expect(probeValue("axeCategory")).toBe(false);
+        expect(probeValue("bowCategory")).toBe(false);
+    });
+
+    it("toggles shield and catalyst category checkboxes", () => {
+        const { container } = renderWeaponSorting();
+
+        fireEvent.click(
+            screen.getByText("Small Shield").nextSibling as Element,
+        );
+
+        expect(probeValue("smallShieldCategory")).toBe(true);
+
+        fireEvent.click(
+            screen.getByText("Pyromancy Flame").nextSibling as Element,
+        );
+
+        expect(probeValue("handsCategory")).toBe(true);
+
+        fireEvent.click(
+            screen.getByText("Greatshield").nextSibling as Element,
+        );
+
+        expect(probeValue("greatshieldCategory")).toBe(true);
+
+        expect(
+            container.querySelectorAll("input[type=checkbox]").length,
+        ).toBeGreaterThan(0);
     });
 });

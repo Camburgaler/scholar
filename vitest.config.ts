@@ -35,20 +35,25 @@ export default defineConfig({
             // Report directories
             reportsDirectory: "./reports/vitest",
 
-            // Thresholds for CI (will fail if not met)
+            // Global (aggregate) thresholds for CI (will fail if not met)
             thresholds: {
                 global: {
+                    branches: 95,
+                    functions: 95,
+                    lines: 95,
+                    statements: 95,
+                },
+
+                // Per-file thresholds (every file matching the glob must meet
+                // these minimums individually; globs do not inherit a top-level
+                // perFile, so it is set explicitly here)
+                "**": {
                     branches: 90,
                     functions: 90,
                     lines: 90,
                     statements: 90,
+                    perFile: true,
                 },
-
-                // Per-file thresholds (enforce on critical files)
-                // "lib/scripts/statCalculation.ts": {
-                //     lines: 0,
-                //     statements: 0,
-                // },
             },
 
             // Watermarks for colored output in reports

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import { ArmorDisplay } from "@/lib/components/characterInfo/middleColumn/ArmorDisplay";
+import { Chestpieces } from "@/lib/gameData";
+import { useVirtualAttributesDispatch } from "@/lib/reducers/attributes/virtualAttributes";
+import { useEquippedArmorSet } from "@/lib/reducers/equipment/equippedArmorSet";
 import { renderWithProviders } from "@/test/helpers/providers";
 
 function getArmorSelect(label: string): HTMLSelectElement {
@@ -82,5 +85,56 @@ describe("ArmorDisplay", () => {
         const row = container.firstElementChild as HTMLElement;
 
         expect(row.style.backgroundColor).toContain("var(--primary)");
+    });
+});
+
+function VirtualAttributesButtons() {
+    const setVirtualAttributes = useVirtualAttributesDispatch();
+
+    return (
+        <>
+            <button onClick={() => setVirtualAttributes(new Map([["Strength", 99]]))}>
+                high-strength
+            </button>
+            <button onClick={() => setVirtualAttributes(new Map([["Strength", 0]]))}>
+                low-strength
+            </button>
+        </>
+    );
+}
+
+function ChestpieceProbe() {
+    const armorSet = useEquippedArmorSet();
+
+    return <p>{`chestpiece:${armorSet.chestpiece.data.Name}`}</p>;
+}
+
+describe("ArmorDisplay unequip effect", () => {
+    it("unequips armor that no longer meets the attribute requirements", () => {
+        renderWithProviders(
+            <>
+                <VirtualAttributesButtons />
+                <ArmorDisplay label="Chestpiece" />
+                <ChestpieceProbe />
+            </>,
+        );
+
+        expect(screen.getByText(/^chestpiece:/).textContent).toBe(
+            `chestpiece:${Chestpieces[0].Name}`,
+        );
+
+        fireEvent.click(screen.getByText("high-strength"));
+
+        fireEvent.change(getArmorSelect("Chestpiece"), {
+            target: { value: "Ironclad Armor" },
+        });
+
+        expect(screen.getByText("chestpiece:Ironclad Armor")).toBeTruthy();
+
+        fireEvent.click(screen.getByText("low-strength"));
+
+        expect(screen.getByText(/^chestpiece:/).textContent).toBe(
+            `chestpiece:${Chestpieces[0].Name}`,
+        );
     });
 });
