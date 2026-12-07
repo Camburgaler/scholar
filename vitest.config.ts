@@ -25,6 +25,8 @@ export default defineConfig({
                 "**/*.d.ts",
                 // Static game data, not executable code
                 "**/data/**/*.json",
+                // Styles, not executable code
+                "**/app/globals.css",
                 // "lib/interfaces/**",
                 // "lib/types/**",
                 "test/**",

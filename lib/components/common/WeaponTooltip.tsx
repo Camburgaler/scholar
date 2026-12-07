@@ -169,7 +169,7 @@ function WeaponTooltipContent({
     const infusion: Infusion = equippedWeapon.infusions.find(
         (infusion) => infusion.Name === equippedWeapon.infusionKey,
     )!;
-    const baseDamage: AttackPowerTypeMap<number> = equippedWeapon.baseDamage();
+    const baseDamage: AttackPowerTypeMap<number> = equippedWeapon.baseDamage;
 
     const attributes: AttributeMap<number> = { ...virtualAttributes };
 
