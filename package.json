@@ -7,6 +7,7 @@
         "build": "next build",
         "start": "next start",
         "lint": "eslint . -f node_modules/eslint-html-reporter/reporter.js -o reports/eslint.html",
+        "lint:ci": "eslint .",
         "upgrade": "ncu -u && npm install",
         "test": "vitest",
         "test:run": "vitest run",

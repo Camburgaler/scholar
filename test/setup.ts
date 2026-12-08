@@ -42,3 +42,37 @@ Object.defineProperty(window, "ResizeObserver", {
     writable: true,
     value: MockResizeObserver,
 });
+
+// jsdom reports zero-sized elements, which renders virtualized lists empty.
+// Give every element a fixed viewport so @tanstack/react-virtual renders rows.
+Object.defineProperty(Element.prototype, "clientWidth", {
+    configurable: true,
+    get: () => 800,
+});
+Object.defineProperty(Element.prototype, "clientHeight", {
+    configurable: true,
+    get: () => 600,
+});
+Element.prototype.getBoundingClientRect = () =>
+    ({
+        width: 800,
+        height: 600,
+        top: 0,
+        left: 0,
+        bottom: 600,
+        right: 800,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+    }) as DOMRect;
+
+// Radix Tooltip only opens when the trigger matches ':focus-visible', which
+// jsdom never applies. Treat every focused element as focus-visible.
+const originalMatches = Element.prototype.matches;
+Element.prototype.matches = function (this: Element, selector: string) {
+    if (selector === ":focus-visible") {
+        return true;
+    }
+
+    return originalMatches.call(this, selector);
+} as typeof Element.prototype.matches;

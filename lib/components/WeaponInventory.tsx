@@ -93,13 +93,19 @@ export default function WeaponInventory() {
                                                     action: "remove",
                                                     data: item,
                                                 });
-                                                setEquippedWeapons({
-                                                    slot: equippedWeapons.getSlotById(
+
+                                                const slot =
+                                                    equippedWeapons.getSlotById(
                                                         item.id,
-                                                    )!,
-                                                    equippedWeapon:
-                                                        new EquippedWeapon(),
-                                                });
+                                                    );
+
+                                                if (slot) {
+                                                    setEquippedWeapons({
+                                                        slot: slot,
+                                                        equippedWeapon:
+                                                            new EquippedWeapon(),
+                                                    });
+                                                }
                                             }}
                                         >
                                             <XLg />

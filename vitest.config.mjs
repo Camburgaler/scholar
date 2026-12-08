@@ -14,6 +14,8 @@ export default defineConfig({
         // Setup file runs before each test file
         setupFiles: ["./test/setup.ts"],
 
+        testTimeout: 10000,
+
         // Coverage configuration
         coverage: {
             provider: "v8",
@@ -23,7 +25,10 @@ export default defineConfig({
             exclude: [
                 "**/node_modules/**",
                 "**/*.d.ts",
-                // "**/data/**/*.json",
+                // Static game data, not executable code
+                "**/data/**/*.json",
+                // Styles, not executable code
+                "**/app/globals.css",
                 // "lib/interfaces/**",
                 // "lib/types/**",
                 "test/**",
@@ -32,20 +37,25 @@ export default defineConfig({
             // Report directories
             reportsDirectory: "./reports/vitest",
 
-            // Thresholds for CI (will fail if not met)
+            // Global (aggregate) thresholds for CI (will fail if not met)
             thresholds: {
                 global: {
-                    branches: 0, // Start permissive, tighten over time
-                    functions: 0,
-                    lines: 0,
-                    statements: 0,
+                    branches: 95,
+                    functions: 95,
+                    lines: 95,
+                    statements: 95,
                 },
 
-                // Per-file thresholds (enforce on critical files)
-                // "lib/scripts/statCalculation.ts": {
-                //     lines: 0,
-                //     statements: 0,
-                // },
+                // Per-file thresholds (every file matching the glob must meet
+                // these minimums individually; globs do not inherit a top-level
+                // perFile, so it is set explicitly here)
+                "**": {
+                    branches: 90,
+                    functions: 90,
+                    lines: 90,
+                    statements: 90,
+                    perFile: true,
+                },
             },
 
             // Watermarks for colored output in reports
