@@ -44,6 +44,8 @@ class EquippedWeapon {
         const equippedWeapon = new EquippedWeapon();
         equippedWeapon._data = structuredClone(weapon);
 
+        // Fists already carry the zero UUID from the field initializer
+        // Stryker disable next-line BlockStatement
         if (weapon.Name === "Fists") {
             equippedWeapon._id = "00000000-0000-0000-0000-000000000000";
         } else if (weapon.Name === "Fist (Vanquisher's Seal)") {

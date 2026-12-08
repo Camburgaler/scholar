@@ -304,6 +304,14 @@ const broadsword = EquippedWeapon.fromWeapon(
     Weapons.find((weapon) => weapon.Name === "Broadsword")!,
 );
 
+const fists = EquippedWeapon.fromWeapon(
+    Weapons.find((weapon) => weapon.Name === "Fists")!,
+);
+
+const vanquishersSeal = EquippedWeapon.fromWeapon(
+    Weapons.find((weapon) => weapon.Name === "Fist (Vanquisher's Seal)")!,
+);
+
 describe("equippedWeapons reducer", () => {
     function Harness() {
         const slots = useEquippedWeapons();
@@ -357,6 +365,146 @@ describe("equippedWeapons reducer", () => {
 
         expect(screen.getByText("left:Broadsword")).toBeTruthy();
         expect(screen.getByText("right:Fists")).toBeTruthy();
+    });
+
+    function ExemptionHarness() {
+        const slots = useEquippedWeapons();
+        const dispatch = useEquippedWeaponsDispatch();
+
+        return (
+            <>
+                <p>{`right:${slots.rightPrimary.name}`}</p>
+                <p>{`left:${slots.leftPrimary.name}`}</p>
+                <button
+                    onClick={() =>
+                        dispatch({
+                            slot: "leftPrimary",
+                            equippedWeapon: fists,
+                        })
+                    }
+                >
+                    equip-fists-left
+                </button>
+                <button
+                    onClick={() =>
+                        dispatch({
+                            slot: "rightPrimary",
+                            equippedWeapon: vanquishersSeal,
+                        })
+                    }
+                >
+                    equip-seal-right
+                </button>
+                <button
+                    onClick={() =>
+                        dispatch({
+                            slot: "leftPrimary",
+                            equippedWeapon: vanquishersSeal,
+                        })
+                    }
+                >
+                    equip-seal-left
+                </button>
+                <button
+                    onClick={() =>
+                        dispatch({
+                            slot: "rightPrimary",
+                            equippedWeapon: broadsword,
+                        })
+                    }
+                >
+                    equip-broadsword-right
+                </button>
+                <button
+                    onClick={() =>
+                        dispatch({
+                            slot: "leftPrimary",
+                            equippedWeapon: mockBlade,
+                        })
+                    }
+                >
+                    equip-blade-left
+                </button>
+            </>
+        );
+    }
+
+    it("keeps Fists in the other slot when equipping Fists", () => {
+        renderWithProviders(<ExemptionHarness />);
+
+        fireEvent.click(screen.getByText("equip-fists-left"));
+
+        expect(screen.getByText("right:Fists")).toBeTruthy();
+        expect(screen.getByText("left:Fists")).toBeTruthy();
+    });
+
+    it("keeps Vanquisher's Seal in the other slot when equipping it twice", () => {
+        renderWithProviders(<ExemptionHarness />);
+
+        fireEvent.click(screen.getByText("equip-seal-right"));
+        fireEvent.click(screen.getByText("equip-seal-left"));
+
+        expect(
+            screen.getByText("right:Fist (Vanquisher's Seal)"),
+        ).toBeTruthy();
+        expect(screen.getByText("left:Fist (Vanquisher's Seal)")).toBeTruthy();
+    });
+
+    const upgradedFists = EquippedWeapon.fromWeapon(
+        Weapons.find((weapon) => weapon.Name === "Fists")!,
+    );
+    upgradedFists.reinforcementLevel = 5;
+
+    function FistsExemptionHarness() {
+        const slots = useEquippedWeapons();
+        const dispatch = useEquippedWeaponsDispatch();
+
+        return (
+            <>
+                <p>{`right:${slots.rightPrimary.name}#${slots.rightPrimary.reinforcementLevel}`}</p>
+                <p>{`left:${slots.leftPrimary.name}#${slots.leftPrimary.reinforcementLevel}`}</p>
+                <button
+                    onClick={() =>
+                        dispatch({
+                            slot: "rightPrimary",
+                            equippedWeapon: upgradedFists,
+                        })
+                    }
+                >
+                    equip-upgraded-fists-right
+                </button>
+                <button
+                    onClick={() =>
+                        dispatch({
+                            slot: "leftPrimary",
+                            equippedWeapon: fists,
+                        })
+                    }
+                >
+                    equip-fists-left
+                </button>
+            </>
+        );
+    }
+
+    it("keeps an upgraded Fists instance in the other slot when equipping Fists", () => {
+        renderWithProviders(<FistsExemptionHarness />);
+
+        fireEvent.click(screen.getByText("equip-upgraded-fists-right"));
+        fireEvent.click(screen.getByText("equip-fists-left"));
+
+        expect(screen.getByText("right:Fists#5")).toBeTruthy();
+        expect(screen.getByText("left:Fists#0")).toBeTruthy();
+    });
+
+    it("keeps a different weapon in the other slot when equipping", () => {
+        renderWithProviders(<ExemptionHarness />);
+
+        fireEvent.click(screen.getByText("equip-broadsword-right"));
+        fireEvent.click(screen.getByText("equip-blade-left"));
+
+        expect(screen.getByText("right:Broadsword")).toBeTruthy();
+        expect(screen.getByText("left:Mock Blade")).toBeTruthy();
     });
 });
 
@@ -430,6 +578,61 @@ describe("weaponInventory reducer", () => {
         fireEvent.click(screen.getByText("add-mock-again"));
 
         expect(screen.getByText("count:1")).toBeTruthy();
+    });
+
+    function FistsHarness() {
+        const inventory = useWeaponInventory();
+        const dispatch = useWeaponInventoryDispatch();
+
+        return (
+            <>
+                <p>{`names:${inventory.map((weapon) => weapon.name).join("|")}`}</p>
+                <button
+                    onClick={() => dispatch({ action: "add", data: fists })}
+                >
+                    add-fists
+                </button>
+                <button
+                    onClick={() =>
+                        dispatch({ action: "add", data: vanquishersSeal })
+                    }
+                >
+                    add-seal
+                </button>
+                <button
+                    onClick={() => dispatch({ action: "add", data: mockBlade })}
+                >
+                    add-blade
+                </button>
+            </>
+        );
+    }
+
+    it("keeps Fists in the inventory when adding a normal weapon", () => {
+        renderWithProviders(<FistsHarness />);
+
+        fireEvent.click(screen.getByText("add-fists"));
+        fireEvent.click(screen.getByText("add-blade"));
+
+        expect(screen.getByText("names:Fists|Mock Blade")).toBeTruthy();
+    });
+
+    it("replaces Vanquisher's Seal when Fists are added", () => {
+        renderWithProviders(<FistsHarness />);
+
+        fireEvent.click(screen.getByText("add-seal"));
+        fireEvent.click(screen.getByText("add-fists"));
+
+        expect(screen.getByText("names:Fists")).toBeTruthy();
+    });
+
+    it("keeps a normal weapon that was added before Fists", () => {
+        renderWithProviders(<FistsHarness />);
+
+        fireEvent.click(screen.getByText("add-blade"));
+        fireEvent.click(screen.getByText("add-fists"));
+
+        expect(screen.getByText("names:Mock Blade|Fists")).toBeTruthy();
     });
 });
 

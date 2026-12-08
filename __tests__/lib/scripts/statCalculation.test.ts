@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import ArmorSet from "@/lib/classes/armorSet";
+import { BaseStats } from "@/lib/gameData";
+import type SlopeIntercept from "@/lib/interfaces/slopeIntercept";
+import DefenseMap from "@/lib/types/defenseMap";
 import WeaponSlots from "@/lib/classes/weaponSlots";
 import EquippedRings from "@/lib/interfaces/equippedRings";
 import Ring from "@/lib/interfaces/ring";
@@ -96,6 +99,87 @@ function makeWeaponSlots(modifiers: Modifier[] = []): WeaponSlots {
         createMockWeapon(),
         createMockWeapon(),
     );
+}
+
+// Hardcoded copy of the physical defense curve; mutating the source data
+// must change these expected values for the mutants to be detected.
+const PHYSICAL_DEFENSE_CURVE: [number, number][] = [
+    [0, 0],
+    [20, 17],
+    [24, 20],
+    [28, 22],
+    [32, 25],
+    [36, 27],
+    [40, 30],
+    [44, 31],
+    [48, 32],
+    [52, 33],
+    [56, 34],
+    [60, 35],
+    [64, 36],
+    [68, 37],
+    [72, 39],
+    [76, 40],
+    [80, 41],
+    [84, 43],
+    [88, 45],
+    [92, 47],
+    [96, 49],
+    [100, 52],
+    [104, 54],
+    [108, 56],
+    [112, 58],
+    [116, 60],
+    [120, 63],
+    [124, 65],
+    [128, 68],
+    [132, 71],
+    [136, 74],
+    [140, 77],
+    [144, 80],
+    [148, 83],
+    [152, 86],
+    [156, 89],
+    [160, 92],
+    [164, 93],
+    [168, 95],
+    [172, 97],
+    [176, 99],
+    [180, 101],
+    [184, 102],
+    [188, 104],
+    [192, 106],
+    [196, 108],
+    [200, 110],
+    [212, 111],
+    [224, 112],
+    [232, 113],
+    [244, 114],
+    [248, 115],
+    [256, 116],
+    [260, 117],
+    [264, 118],
+    [268, 119],
+    [272, 120],
+    [276, 121],
+    [280, 122],
+    [284, 123],
+    [292, 125],
+    [296, 126],
+    [300, 128],
+    [304, 129],
+    [308, 131],
+    [312, 132],
+    [316, 134],
+];
+
+function attributesWithDefenseScore(score: number): AttributeMap<number> {
+    return baseAttributes({
+        Endurance: Math.min(score, 99),
+        Vitality: Math.min(Math.max(score - 99, 0), 99),
+        Strength: Math.min(Math.max(score - 198, 0), 99),
+        Dexterity: Math.max(score - 297, 0),
+    });
 }
 
 describe("calculateStatFromAttributes", () => {
@@ -205,6 +289,19 @@ describe("calculateStatFromAttributes", () => {
             ).toBe(51);
         });
 
+        it("reaches the post-126 tier at maximum casting attributes", () => {
+            expect(
+                calculateStatFromAttributes(
+                    "SpellCastingSpeed",
+                    baseAttributes({
+                        Attunement: 99,
+                        Faith: 99,
+                        Intelligence: 99,
+                    }),
+                ),
+            ).toBe(176);
+        });
+
         it("increases by 1 between 115 and 126 and by 0.5 afterwards", () => {
             expect(
                 calculateStatFromAttributes(
@@ -255,6 +352,15 @@ describe("calculateStatFromAttributes", () => {
                     baseAttributes({ Adaptability: 30, Attunement: 30 }),
                 ),
             ).toBe(110);
+        });
+
+        it("applies the 120 cap only when both Adaptability and Attunement are 99", () => {
+            expect(
+                calculateStatFromAttributes(
+                    "Agility",
+                    baseAttributes({ Attunement: 50, Adaptability: 99 }),
+                ),
+            ).toBe(118);
         });
 
         it("uses the flattening curve above a combined value of 120", () => {
@@ -401,9 +507,29 @@ describe("calculateStatFromAttributes", () => {
                 ),
             ).toBe(50);
         });
+
+        it.each(PHYSICAL_DEFENSE_CURVE)(
+            "adds %i physical defense at an attribute score of %i",
+            (score, curveValue) => {
+                expect(
+                    calculateStatFromAttributes(
+                        "Defense",
+                        attributesWithDefenseScore(score),
+                    ),
+                ).toBe(BaseStats.Defense + curveValue);
+            },
+        );
     });
 
     describe("Absorption", () => {
+        it("scales AbsorptionFire on the sum even when Faith is the lower attribute", () => {
+            expect(
+                calculateStatFromAttributes(
+                    "AbsorptionFire",
+                    baseAttributes({ Intelligence: 30, Faith: 10 }),
+                ),
+            ).toBe(140);
+        });
         it("scales AbsorptionFire with the sum of Intelligence and Faith", () => {
             expect(
                 calculateStatFromAttributes(
@@ -864,5 +990,101 @@ describe("calculateStatDisplayValue", () => {
                 makeWeaponSlots(),
             ),
         ).toBeCloseTo(54);
+    });
+
+    describe("physical defense display switch", () => {
+        function makeSplitArmorSet(): ArmorSet {
+            const armorSet = new ArmorSet();
+
+            for (const slot of [
+                "helmet",
+                "chestpiece",
+                "gauntlets",
+                "leggings",
+            ] as const) {
+                armorSet[slot] = {
+                    data: createMockArmor({
+                        Defenses: {
+                            Strike: { Intercept: 10, Slope: 0 },
+                            Slash: { Intercept: 30, Slope: 0 },
+                            Thrust: { Intercept: 20, Slope: 0 },
+                        } as DefenseMap<SlopeIntercept>,
+                        DefenseScalingPhysical: 0,
+                    }),
+                    reinforcementLevel: 0,
+                };
+            }
+
+            return armorSet;
+        }
+
+        it("uses strike defense for the DefenseStrike display", () => {
+            expect(
+                calculateStatDisplayValue(
+                    "DefenseStrike",
+                    baseAttributes(),
+                    makeSplitArmorSet(),
+                    makeRings(),
+                    makeWeaponSlots(),
+                ),
+            ).toBe(40);
+        });
+
+        it("uses slash defense for the DefenseSlash display", () => {
+            expect(
+                calculateStatDisplayValue(
+                    "DefenseSlash",
+                    baseAttributes(),
+                    makeSplitArmorSet(),
+                    makeRings(),
+                    makeWeaponSlots(),
+                ),
+            ).toBe(120);
+        });
+
+        it("uses thrust defense for the DefenseThrust display", () => {
+            expect(
+                calculateStatDisplayValue(
+                    "DefenseThrust",
+                    baseAttributes(),
+                    makeSplitArmorSet(),
+                    makeRings(),
+                    makeWeaponSlots(),
+                ),
+            ).toBe(80);
+        });
+    });
+
+    it("ignores non-stat effects even when their target maps to a stat", () => {
+        const armorSet = makeArmorSet();
+        armorSet.helmet.data.Modifiers = [
+            makeModifier({ TargetType: "attribute", Target: "Max HP" }),
+        ];
+
+        expect(
+            calculateStatDisplayValue(
+                "MaximumHP",
+                baseAttributes(),
+                armorSet,
+                makeRings(),
+                makeWeaponSlots(),
+            ),
+        ).toBe(960);
+    });
+
+    it("ignores stat-targeted effects in the special effects pass", () => {
+        const rings = makeRings([
+            [makeModifier({ Target: "All Physical Defense", Value: 5 })],
+        ]);
+
+        expect(
+            calculateStatDisplayValue(
+                "DefenseStrike",
+                baseAttributes(),
+                makeArmorSet(),
+                rings,
+                makeWeaponSlots(),
+            ),
+        ).toBe(720);
     });
 });

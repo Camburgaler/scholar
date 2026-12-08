@@ -309,6 +309,28 @@ describe("WeaponSlots", () => {
 
             expect(rows).toEqual([true, false, true]);
         });
+
+        it("keeps alternating rows across multiple rightTertiary modifiers", () => {
+            const modifier: Modifier = {
+                Description: "Effect",
+                TargetType: "special",
+                Target: "power",
+                Value: 1,
+                Method: "toggle",
+                SpEffect: "",
+            };
+            const slots = new WeaponSlots();
+            slots.rightTertiary = createMockEquippedWeapon("Right shield", 1, [
+                modifier,
+                modifier,
+            ]);
+
+            const rows = slots.modifierDisplays.map(
+                (display) => display.props.isOddRow,
+            );
+
+            expect(rows).toEqual([true, false]);
+        });
     });
 
     describe("active effects", () => {

@@ -207,6 +207,46 @@ describe("ringsModifierDisplays", () => {
 
         expect(container.querySelectorAll("p")).toHaveLength(0);
     });
+
+    it("returns one display per modifier and discovery bonus with alternating rows", () => {
+        const rings = makeRings(
+            makeRing([makeModifier({ Description: "One" })], 1, "Ring A"),
+            makeRing([makeModifier({ Description: "Two" })], 2, "Ring B"),
+            makeRing([makeModifier({ Description: "Three" })], 3, "Ring C"),
+            makeRing([makeModifier({ Description: "Four" })], 4, "Ring D"),
+        );
+
+        const displays = ringsModifierDisplays(rings);
+
+        expect(displays).toHaveLength(8);
+        for (const display of displays) {
+            expect(display.type.name).toBe("ModifierDisplay");
+        }
+        expect(displays.map((display) => display.props.isOddRow)).toEqual([
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+        ]);
+        expect(displays[1].props.description).toBe(
+            "Increase Item Discovery by 1",
+        );
+        expect(displays[3].props.description).toBe(
+            "Increase Item Discovery by 2",
+        );
+        expect(displays[5].props.description).toBe(
+            "Increase Item Discovery by 3",
+        );
+        expect(displays[7].props.description).toBe(
+            "Increase Item Discovery by 4",
+        );
+        expect(displays[0].props.equipmentName).toBe("Ring A");
+        expect(displays[7].props.equipmentName).toBe("Ring D");
+    });
 });
 
 describe("ModifierDisplay", () => {

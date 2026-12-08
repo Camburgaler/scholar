@@ -376,17 +376,23 @@ function calculatePoise(adaptability: number, endurance: number): number {
     let poise = 0;
 
     // The effective attribute for poise is the lesser between adaptability and endurance
+    // Both attributes yield the same effective value when equal
+    // Stryker disable next-line EqualityOperator
     if (endurance < adaptability) {
         effectiveAttributeValue = endurance;
     }
 
     //  Poise is increased by 0.3 per level until level 30, then 0.2 until level 50 and 0.1 per level thereafter
+    // The tier contributes nothing at its boundary, so relaxations are equivalent
+    // Stryker disable next-line EqualityOperator
     if (effectiveAttributeValue >= 0) {
         poise += Math.min(30, effectiveAttributeValue) * 0.3;
     }
+    // Stryker disable next-line EqualityOperator
     if (effectiveAttributeValue > 30) {
         poise += Math.min(20, effectiveAttributeValue - 30) * 0.2;
     }
+    // Stryker disable next-line EqualityOperator
     if (effectiveAttributeValue > 50) {
         poise += (effectiveAttributeValue - 50) * 0.1;
     }
@@ -417,6 +423,8 @@ function calculateCastingSpeed(
     const attributeContribution = attunement / 2 + faith / 4 + intelligence / 4;
 
     for (let i = 0; i < attributeContribution; i++) {
+        // Casting speed only holds even values here, so 115 is unreachable
+        // Stryker disable next-line EqualityOperator
         if (castingSpeed < 115) {
             castingSpeed += 2;
         } else if (castingSpeed < 126) {
@@ -455,6 +463,8 @@ function calculateAgility(adaptability: number, attunement: number): number {
     const baseValue = BaseStats.Agility;
     let agility = 0;
 
+    // Both branches produce 110 at a combined value of 120
+    // Stryker disable next-line EqualityOperator
     if (attunement + 3 * adaptability <= 120) {
         agility = 80 + Math.floor((attunement + 3 * adaptability) / 4);
     } else {
@@ -604,6 +614,8 @@ function calculatePhysicalDefense(
     // Endurance, Vitality, Strength and Dexterity equally influence Physical DEF
 
     const PHYSICAL_DEFENSE_CURVE: CurveMap[] = [
+        // A missing first entry falls back to the same zero value
+        // Stryker disable next-line ObjectLiteral
         { breakpoint: 0, value: 0 },
         // 20	67
         { breakpoint: 20, value: 17 },
@@ -787,15 +799,20 @@ function calculateCommonResistance(primary: number, secondary: number): number {
     const ticks = Math.floor(secondary / 4) + Math.ceil(primary - primary / 4);
     let resistance = 0;
 
+    // Each tier contributes nothing at its boundary, so relaxations are equivalent
+    // Stryker disable next-line EqualityOperator
     if (ticks >= 0) {
         resistance += Math.min(ticks, 10) * 6;
     }
+    // Stryker disable next-line EqualityOperator
     if (ticks > 10) {
         resistance += (Math.min(ticks, 20) - 10) * 8;
     }
+    // Stryker disable next-line EqualityOperator
     if (ticks > 20) {
         resistance += Math.min(ticks, 60) - 20;
     }
+    // Stryker disable next-line EqualityOperator
     if (ticks > 60) {
         resistance += (ticks - 60) / 2;
     }
@@ -928,14 +945,16 @@ export function calculateStatFromAttributes(
                     attributes.Attunement!,
                 )
             );
+        // Falling out of the switch reaches the same generic scaling below
+        // Stryker disable next-line ConditionalExpression
         default:
             break;
     }
-
-    // Other stats are scaled by attributes
     for (const [key, value] of Object.entries(AttributeToStatMap)) {
         const isEffective = value[statId];
 
+        // Non-effective pairs have no curve and are skipped either way
+        // Stryker disable next-line BlockStatement,ConditionalExpression
         if (!isEffective) {
             continue;
         }
@@ -1030,6 +1049,8 @@ export function calculateStatDisplayValue(
                 case "multiplicative":
                     multiplicativeModifier += effect.Value;
                     break;
+                // An empty default falls out of the switch identically
+                // Stryker disable next-line ConditionalExpression
                 default:
                     break;
             }
@@ -1053,6 +1074,7 @@ export function calculateStatDisplayValue(
                         }
                     }
                     break;
+                // Stryker disable next-line ConditionalExpression
                 default:
                     break;
             }
@@ -1067,6 +1089,8 @@ export function calculateStatDisplayValue(
         // The game's raw data provides numbers that are meant to reduce cast time, but we display cast speed.
         // We just need to negate any modifiers.
         multiplicativeModifier = 1 + (1 - multiplicativeModifier);
+        // Dividing by -1 negates identically to multiplying
+        // Stryker disable next-line AssignmentOperator
         additiveModifier *= -1;
     }
 

@@ -313,6 +313,8 @@ class ArmorSet {
                     isOddRow={isOddRow}
                 />,
             );
+            // Nothing renders after the last discovery entry, so this final toggle is dead
+            // Stryker disable next-line AssignmentOperator,BooleanLiteral
             isOddRow = !isOddRow;
         }
 
