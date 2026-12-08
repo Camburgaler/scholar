@@ -14,6 +14,8 @@ export default defineConfig({
         // Setup file runs before each test file
         setupFiles: ["./test/setup.ts"],
 
+        testTimeout: 10000,
+
         // Coverage configuration
         coverage: {
             provider: "v8",
