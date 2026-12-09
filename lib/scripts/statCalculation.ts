@@ -339,6 +339,56 @@ function calculateCommonResistance(primary: number, secondary: number): number {
     return resistance;
 }
 
+const STAT_CALCULATORS: Partial<
+    Record<StatMapKey, (attributes: AttributeMap<number>) => number>
+> = {
+    Poise: (attributes) =>
+        calculatePoise(attributes.Adaptability!, attributes.Endurance!),
+    SpellCastingSpeed: (attributes) =>
+        calculateCastingSpeed(
+            attributes.Attunement!,
+            attributes.Faith,
+            attributes.Intelligence,
+        ),
+    Agility: (attributes) =>
+        calculateAgility(attributes.Adaptability!, attributes.Attunement!),
+    AttackPowerFire: (attributes) =>
+        calculateFireAttackPower(attributes.Intelligence, attributes.Faith),
+    AttackPowerDark: (attributes) =>
+        calculateDarkAttackPower(attributes.Intelligence, attributes.Faith),
+    AttackPowerPoison: (attributes) =>
+        calculateCommonAttackPower(
+            attributes.Dexterity,
+            attributes.Adaptability!,
+        ),
+    AttackPowerBleed: (attributes) =>
+        calculateCommonAttackPower(attributes.Dexterity, attributes.Faith),
+    Defense: (attributes) =>
+        calculatePhysicalDefense(
+            attributes.Endurance!,
+            attributes.Vitality!,
+            attributes.Strength,
+            attributes.Dexterity,
+        ),
+    AbsorptionFire: (attributes) =>
+        calculateCommonAbsorption(attributes.Intelligence, attributes.Faith),
+    AbsorptionDark: (attributes) =>
+        calculateCommonAbsorption(
+            Math.min(attributes.Intelligence, attributes.Faith),
+        ),
+    ResistanceBleed: (attributes) =>
+        calculateCommonResistance(attributes.Adaptability!, attributes.Faith),
+    ResistancePoison: (attributes) =>
+        calculateCommonResistance(attributes.Adaptability!, attributes.Vitality!),
+    ResistancePetrify: (attributes) =>
+        calculateCommonResistance(attributes.Adaptability!, attributes.Vigor!),
+    ResistanceCurse: (attributes) =>
+        calculateCommonResistance(
+            attributes.Adaptability!,
+            attributes.Attunement!,
+        ),
+};
+
 /**
  * calculateStatFromAttributes will calculate a stat's value based on the attributes
  * @param statId The id of the stat to calculate. {@link StatMapKey}
@@ -351,124 +401,13 @@ export function calculateStatFromAttributes(
 ): number {
     let statValue = BaseStats[statId];
 
-    // Certain stats need custom calculation
-    switch (statId) {
-        case "Poise":
-            return (
-                statValue +
-                calculatePoise(attributes.Adaptability!, attributes.Endurance!)
-            );
-        case "SpellCastingSpeed":
-            return (
-                statValue +
-                calculateCastingSpeed(
-                    attributes.Attunement!,
-                    attributes.Faith,
-                    attributes.Intelligence,
-                )
-            );
-        case "Agility":
-            return (
-                statValue +
-                calculateAgility(
-                    attributes.Adaptability!,
-                    attributes.Attunement!,
-                )
-            );
-        case "AttackPowerFire":
-            return (
-                statValue +
-                calculateFireAttackPower(
-                    attributes.Intelligence,
-                    attributes.Faith,
-                )
-            );
-        case "AttackPowerDark":
-            return (
-                statValue +
-                calculateDarkAttackPower(
-                    attributes.Intelligence,
-                    attributes.Faith,
-                )
-            );
-        case "AttackPowerPoison":
-            return (
-                statValue +
-                calculateCommonAttackPower(
-                    attributes.Dexterity,
-                    attributes.Adaptability!,
-                )
-            );
-        case "AttackPowerBleed":
-            return (
-                statValue +
-                calculateCommonAttackPower(
-                    attributes.Dexterity,
-                    attributes.Faith,
-                )
-            );
-        case "Defense":
-            return (
-                statValue +
-                calculatePhysicalDefense(
-                    attributes.Endurance!,
-                    attributes.Vitality!,
-                    attributes.Strength,
-                    attributes.Dexterity,
-                )
-            );
-        case "AbsorptionFire":
-            return (
-                statValue +
-                calculateCommonAbsorption(
-                    attributes.Intelligence,
-                    attributes.Faith,
-                )
-            );
-        case "AbsorptionDark":
-            return (
-                statValue +
-                calculateCommonAbsorption(
-                    Math.min(attributes.Intelligence, attributes.Faith),
-                )
-            );
-        case "ResistanceBleed":
-            return (
-                statValue +
-                calculateCommonResistance(
-                    attributes.Adaptability!,
-                    attributes.Faith,
-                )
-            );
-        case "ResistancePoison":
-            return (
-                statValue +
-                calculateCommonResistance(
-                    attributes.Adaptability!,
-                    attributes.Vitality!,
-                )
-            );
-        case "ResistancePetrify":
-            return (
-                statValue +
-                calculateCommonResistance(
-                    attributes.Adaptability!,
-                    attributes.Vigor!,
-                )
-            );
-        case "ResistanceCurse":
-            return (
-                statValue +
-                calculateCommonResistance(
-                    attributes.Adaptability!,
-                    attributes.Attunement!,
-                )
-            );
-        // Falling out of the switch reaches the same generic scaling below
-        // Stryker disable next-line ConditionalExpression
-        default:
-            break;
+    // Certain stats need custom calculation instead of generic attribute scaling
+    const customCalculator = STAT_CALCULATORS[statId];
+
+    if (customCalculator) {
+        return statValue + customCalculator(attributes);
     }
+
     for (const [key, value] of Object.entries(AttributeToStatMap)) {
         const isEffective = value[statId];
 
