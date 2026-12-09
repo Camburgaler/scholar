@@ -49,12 +49,11 @@ jobs:
                     - name: stat calculation
                       mutate: "lib/scripts/statCalculation.ts"
                     - name: classes
-                      mutate: "lib/classes/**/*.{ts,tsx}"
+                      mutate: "lib/classes/**/*.ts,lib/classes/**/*.tsx"
                     - name: reducers
-                      mutate: "lib/reducers/**/*.{ts,tsx}"
+                      mutate: "lib/reducers/**/*.ts,lib/reducers/**/*.tsx"
                     - name: scripts
-                      mutate: >-
-                          lib/scripts/**/*.{ts,tsx},!lib/scripts/statCalculation.ts
+                      mutate: "lib/scripts/**/*.ts,lib/scripts/**/*.tsx,!lib/scripts/statCalculation.ts"
         steps:
             - name: Check out the repository
               uses: actions/checkout@v4
