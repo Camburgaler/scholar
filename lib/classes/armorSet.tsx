@@ -120,6 +120,15 @@ class ArmorSet {
     // GETTERS & SETTERS
 
     /**
+     * @member pieces
+     * @description Gets the equipped armor pieces in display order.
+     * @returns The array of {@link EquippedArmor} pieces.
+     */
+    private get pieces(): EquippedArmor[] {
+        return [this.helmet, this.chestpiece, this.gauntlets, this.leggings];
+    }
+
+    /**
      * @method getArmor
      * @description Gets the armor set data for a given field.
      * @param slot The field to get the data for. Key of {@link ArmorSet}.
@@ -183,11 +192,9 @@ class ArmorSet {
      * @returns The total weight of the armor set.
      */
     public get weight(): number {
-        return (
-            this.helmet.data.Weight +
-            this.chestpiece.data.Weight +
-            this.gauntlets.data.Weight +
-            this.leggings.data.Weight
+        return this.pieces.reduce(
+            (total, piece) => total + piece.data.Weight,
+            0,
         );
     }
 
@@ -197,11 +204,9 @@ class ArmorSet {
      * @returns {number} The total poise of the armor set.
      */
     public get poise(): number {
-        return (
-            this.helmet.data.Poise +
-            this.chestpiece.data.Poise +
-            this.gauntlets.data.Poise +
-            this.leggings.data.Poise
+        return this.pieces.reduce(
+            (total, piece) => total + piece.data.Poise,
+            0,
         );
     }
 
@@ -211,11 +216,9 @@ class ArmorSet {
      * @returns {number} The total item discovery of the armor set.
      */
     public get itemDiscovery(): number {
-        return (
-            this.helmet.data.ItemDiscovery +
-            this.chestpiece.data.ItemDiscovery +
-            this.gauntlets.data.ItemDiscovery +
-            this.leggings.data.ItemDiscovery
+        return this.pieces.reduce(
+            (total, piece) => total + piece.data.ItemDiscovery,
+            0,
         );
     }
 
@@ -225,100 +228,32 @@ class ArmorSet {
      * @returns The {@link ModifierDisplay}s for the armor set.
      */
     public get modifierDisplays() {
-        const activeEffects = [];
-        let isOddRow = true;
+        const entries: { description: string; equipmentName: string }[] = [];
 
-        this.helmet.data.Modifiers.forEach((modifier) => {
-            activeEffects.push(
-                <ModifierDisplay
-                    description={modifier.Description}
-                    equipmentName={this.helmet.data.Name}
-                    isOddRow={isOddRow}
-                />,
-            );
-            isOddRow = !isOddRow;
-        });
+        for (const piece of this.pieces) {
+            for (const modifier of piece.data.Modifiers) {
+                entries.push({
+                    description: modifier.Description,
+                    equipmentName: piece.data.Name,
+                });
+            }
 
-        if (this.helmet.data.ItemDiscovery > 0) {
-            activeEffects.push(
-                <ModifierDisplay
-                    description={`Increase Item Discovery by ${this.helmet.data.ItemDiscovery}`}
-                    equipmentName={this.helmet.data.Name}
-                    isOddRow={isOddRow}
-                />,
-            );
-            isOddRow = !isOddRow;
+            if (piece.data.ItemDiscovery > 0) {
+                entries.push({
+                    description: `Increase Item Discovery by ${piece.data.ItemDiscovery}`,
+                    equipmentName: piece.data.Name,
+                });
+            }
         }
 
-        this.chestpiece.data.Modifiers.forEach((modifier) => {
-            activeEffects.push(
-                <ModifierDisplay
-                    description={modifier.Description}
-                    equipmentName={this.chestpiece.data.Name}
-                    isOddRow={isOddRow}
-                />,
-            );
-            isOddRow = !isOddRow;
-        });
-
-        if (this.chestpiece.data.ItemDiscovery > 0) {
-            activeEffects.push(
-                <ModifierDisplay
-                    description={`Increase Item Discovery by ${this.chestpiece.data.ItemDiscovery}`}
-                    equipmentName={this.chestpiece.data.Name}
-                    isOddRow={isOddRow}
-                />,
-            );
-            isOddRow = !isOddRow;
-        }
-
-        this.gauntlets.data.Modifiers.forEach((modifier) => {
-            activeEffects.push(
-                <ModifierDisplay
-                    description={modifier.Description}
-                    equipmentName={this.gauntlets.data.Name}
-                    isOddRow={isOddRow}
-                />,
-            );
-            isOddRow = !isOddRow;
-        });
-
-        if (this.gauntlets.data.ItemDiscovery > 0) {
-            activeEffects.push(
-                <ModifierDisplay
-                    description={`Increase Item Discovery by ${this.gauntlets.data.ItemDiscovery}`}
-                    equipmentName={this.gauntlets.data.Name}
-                    isOddRow={isOddRow}
-                />,
-            );
-            isOddRow = !isOddRow;
-        }
-
-        this.leggings.data.Modifiers.forEach((modifier) => {
-            activeEffects.push(
-                <ModifierDisplay
-                    description={modifier.Description}
-                    equipmentName={this.leggings.data.Name}
-                    isOddRow={isOddRow}
-                />,
-            );
-            isOddRow = !isOddRow;
-        });
-
-        if (this.leggings.data.ItemDiscovery > 0) {
-            activeEffects.push(
-                <ModifierDisplay
-                    description={`Increase Item Discovery by ${this.leggings.data.ItemDiscovery}`}
-                    equipmentName={this.leggings.data.Name}
-                    isOddRow={isOddRow}
-                />,
-            );
-            // Nothing renders after the last discovery entry, so this final toggle is dead
-            // Stryker disable next-line AssignmentOperator,BooleanLiteral
-            isOddRow = !isOddRow;
-        }
-
-        return activeEffects;
+        return entries.map((entry, index) => (
+            <ModifierDisplay
+                key={index}
+                description={entry.description}
+                equipmentName={entry.equipmentName}
+                isOddRow={index % 2 === 0}
+            />
+        ));
     }
 
     /**
@@ -327,25 +262,7 @@ class ArmorSet {
      * @returns The active effects of the armor set. Array of {@link Modifier}s.
      */
     public get activeEffects(): Modifier[] {
-        const activeEffects: Modifier[] = [];
-
-        this.helmet.data.Modifiers.forEach((modifier) => {
-            activeEffects.push(modifier);
-        });
-
-        this.chestpiece.data.Modifiers.forEach((modifier) => {
-            activeEffects.push(modifier);
-        });
-
-        this.gauntlets.data.Modifiers.forEach((modifier) => {
-            activeEffects.push(modifier);
-        });
-
-        this.leggings.data.Modifiers.forEach((modifier) => {
-            activeEffects.push(modifier);
-        });
-
-        return activeEffects;
+        return this.pieces.flatMap((piece) => piece.data.Modifiers);
     }
 
     /**
@@ -353,22 +270,16 @@ class ArmorSet {
      * @param defenseField The defense field to sum the values for. {@link DefenseMapKey}.
      * @returns The sum of the defense values for the given field.
      */
-    public defense(defenseField: DefenseMapKey): number {
-        const helmetDefense = this.helmet.data.Defenses[defenseField];
-        const helmetReinforcementLevel = this.helmet.reinforcementLevel;
-        const chestpieceDefense = this.chestpiece.data.Defenses[defenseField];
-        const chestpieceReinforcementLevel = this.chestpiece.reinforcementLevel;
-        const gauntletsDefense = this.gauntlets.data.Defenses[defenseField];
-        const gauntletsReinforcementLevel = this.gauntlets.reinforcementLevel;
-        const leggingsDefense = this.leggings.data.Defenses[defenseField];
-        const leggingsReinforcementLevel = this.leggings.reinforcementLevel;
-
-        return (
-            reinforcedValue(helmetDefense, helmetReinforcementLevel) +
-            reinforcedValue(chestpieceDefense, chestpieceReinforcementLevel) +
-            reinforcedValue(gauntletsDefense, gauntletsReinforcementLevel) +
-            reinforcedValue(leggingsDefense, leggingsReinforcementLevel)
+    private sumReinforced(select: (data: Armor) => number): number {
+        return this.pieces.reduce(
+            (total, piece) =>
+                total + reinforcedValue(select(piece.data), piece.reinforcementLevel),
+            0,
         );
+    }
+
+    public defense(defenseField: DefenseMapKey): number {
+        return this.sumReinforced((data) => data.Defenses[defenseField]);
     }
 
     /**
@@ -377,27 +288,7 @@ class ArmorSet {
      * @returns The sum of the resistance values for the given field.
      */
     public resistance(resistanceField: ResistanceMapKey): number {
-        const helmetResistance = this.helmet.data.Resistances[resistanceField];
-        const helmetReinforcementLevel = this.helmet.reinforcementLevel;
-        const chestpieceResistance =
-            this.chestpiece.data.Resistances[resistanceField];
-        const chestpieceReinforcementLevel = this.chestpiece.reinforcementLevel;
-        const gauntletsResistance =
-            this.gauntlets.data.Resistances[resistanceField];
-        const gauntletsReinforcementLevel = this.gauntlets.reinforcementLevel;
-        const leggingsResistance =
-            this.leggings.data.Resistances[resistanceField];
-        const leggingsReinforcementLevel = this.leggings.reinforcementLevel;
-
-        return (
-            reinforcedValue(helmetResistance, helmetReinforcementLevel) +
-            reinforcedValue(
-                chestpieceResistance,
-                chestpieceReinforcementLevel,
-            ) +
-            reinforcedValue(gauntletsResistance, gauntletsReinforcementLevel) +
-            reinforcedValue(leggingsResistance, leggingsReinforcementLevel)
-        );
+        return this.sumReinforced((data) => data.Resistances[resistanceField]);
     }
 
     /**
@@ -428,39 +319,24 @@ class ArmorSet {
      * @param physicalDefense The physical defense of the character.
      * @returns {number} The total thrust defense of the armor set.
      */
+    private scalingDefense(
+        defenseField: DefenseMapKey,
+        physicalDefense: number,
+    ): number {
+        return this.pieces.reduce(
+            (total, piece) =>
+                total +
+                reinforcedValue(
+                    piece.data.Defenses[defenseField],
+                    piece.reinforcementLevel,
+                ) +
+                physicalDefense * piece.data.DefenseScalingPhysical,
+            0,
+        );
+    }
+
     public thrustDefense(physicalDefense: number): number {
-        const helmet = this.helmet.data;
-        const chestpiece = this.chestpiece.data;
-        const gauntlets = this.gauntlets.data;
-        const leggings = this.leggings.data;
-
-        const reinforcedThrustHelmet = reinforcedValue(
-            helmet.Defenses.Thrust,
-            this.helmet.reinforcementLevel,
-        );
-        const reinforcedThrustChestpiece = reinforcedValue(
-            chestpiece.Defenses.Thrust,
-            this.chestpiece.reinforcementLevel,
-        );
-        const reinforcedThrustGauntlets = reinforcedValue(
-            gauntlets.Defenses.Thrust,
-            this.gauntlets.reinforcementLevel,
-        );
-        const reinforcedThrustLeggings = reinforcedValue(
-            leggings.Defenses.Thrust,
-            this.leggings.reinforcementLevel,
-        );
-
-        return (
-            reinforcedThrustHelmet +
-            physicalDefense * helmet.DefenseScalingPhysical +
-            reinforcedThrustChestpiece +
-            physicalDefense * chestpiece.DefenseScalingPhysical +
-            reinforcedThrustGauntlets +
-            physicalDefense * gauntlets.DefenseScalingPhysical +
-            reinforcedThrustLeggings +
-            physicalDefense * leggings.DefenseScalingPhysical
-        );
+        return this.scalingDefense("Thrust", physicalDefense);
     }
 
     /**
@@ -470,38 +346,7 @@ class ArmorSet {
      * @returns {number} The total slash defense of the armor set.
      */
     public slashDefense(physicalDefense: number): number {
-        const helmet = this.helmet.data;
-        const chestpiece = this.chestpiece.data;
-        const gauntlets = this.gauntlets.data;
-        const leggings = this.leggings.data;
-
-        const reinforcedSlashHelmet = reinforcedValue(
-            helmet.Defenses.Slash,
-            this.helmet.reinforcementLevel,
-        );
-        const reinforcedSlashChestpiece = reinforcedValue(
-            chestpiece.Defenses.Slash,
-            this.chestpiece.reinforcementLevel,
-        );
-        const reinforcedSlashGauntlets = reinforcedValue(
-            gauntlets.Defenses.Slash,
-            this.gauntlets.reinforcementLevel,
-        );
-        const reinforcedSlashLeggings = reinforcedValue(
-            leggings.Defenses.Slash,
-            this.leggings.reinforcementLevel,
-        );
-
-        return (
-            reinforcedSlashHelmet +
-            physicalDefense * helmet.DefenseScalingPhysical +
-            reinforcedSlashChestpiece +
-            physicalDefense * chestpiece.DefenseScalingPhysical +
-            reinforcedSlashGauntlets +
-            physicalDefense * gauntlets.DefenseScalingPhysical +
-            reinforcedSlashLeggings +
-            physicalDefense * leggings.DefenseScalingPhysical
-        );
+        return this.scalingDefense("Slash", physicalDefense);
     }
 
     /**
@@ -511,38 +356,7 @@ class ArmorSet {
      * @returns {number} The total strike defense of the armor set.
      */
     public strikeDefense(physicalDefense: number): number {
-        const helmet = this.helmet.data;
-        const chestpiece = this.chestpiece.data;
-        const gauntlets = this.gauntlets.data;
-        const leggings = this.leggings.data;
-
-        const reinforcedStrikeHelmet = reinforcedValue(
-            helmet.Defenses.Strike,
-            this.helmet.reinforcementLevel,
-        );
-        const reinforcedStrikeChestpiece = reinforcedValue(
-            chestpiece.Defenses.Strike,
-            this.chestpiece.reinforcementLevel,
-        );
-        const reinforcedStrikeGauntlets = reinforcedValue(
-            gauntlets.Defenses.Strike,
-            this.gauntlets.reinforcementLevel,
-        );
-        const reinforcedStrikeLeggings = reinforcedValue(
-            leggings.Defenses.Strike,
-            this.leggings.reinforcementLevel,
-        );
-
-        return (
-            reinforcedStrikeHelmet +
-            physicalDefense * helmet.DefenseScalingPhysical +
-            reinforcedStrikeChestpiece +
-            physicalDefense * chestpiece.DefenseScalingPhysical +
-            reinforcedStrikeGauntlets +
-            physicalDefense * gauntlets.DefenseScalingPhysical +
-            reinforcedStrikeLeggings +
-            physicalDefense * leggings.DefenseScalingPhysical
-        );
+        return this.scalingDefense("Strike", physicalDefense);
     }
 }
 

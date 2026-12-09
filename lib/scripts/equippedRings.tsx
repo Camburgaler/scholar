@@ -2,7 +2,6 @@ import ModifierDisplay from "@/lib/components/characterInfo/rightColumn/modifier
 import EquippedRings from "@/lib/interfaces/equippedRings";
 import Modifier from "@/lib/interfaces/modifier";
 import { AttributeMapKey } from "@/lib/types/attributeMap";
-import { JSX } from "react/jsx-runtime";
 
 /**
  * @description Returns the active effects of the rings
@@ -48,100 +47,32 @@ export function ringsAttributeModifiers(
  * @returns The modifier displays of the rings. Array of {@link ModifierDisplay}
  */
 export function ringsModifierDisplays(rings: EquippedRings) {
-    const activeEffects: JSX.Element[] = [];
-    let isOddRow = true;
+    const entries: { description: string; equipmentName: string }[] = [];
 
-    rings[0].Modifiers.forEach((modifier) => {
-        activeEffects.push(
-            <ModifierDisplay
-                description={modifier.Description}
-                equipmentName={rings[0].Name}
-                isOddRow={isOddRow}
-            />,
-        );
-        isOddRow = !isOddRow;
+    [rings[0], rings[1], rings[2], rings[3]].forEach((ring) => {
+        ring.Modifiers.forEach((modifier) => {
+            entries.push({
+                description: modifier.Description,
+                equipmentName: ring.Name,
+            });
+        });
+
+        if (ring.ItemDiscovery > 0) {
+            entries.push({
+                description: `Increase Item Discovery by ${ring.ItemDiscovery}`,
+                equipmentName: ring.Name,
+            });
+        }
     });
 
-    if (rings[0].ItemDiscovery > 0) {
-        activeEffects.push(
-            <ModifierDisplay
-                description={`Increase Item Discovery by ${rings[0].ItemDiscovery}`}
-                equipmentName={rings[0].Name}
-                isOddRow={isOddRow}
-            />,
-        );
-        isOddRow = !isOddRow;
-    }
-
-    rings[1].Modifiers.forEach((modifier) => {
-        activeEffects.push(
-            <ModifierDisplay
-                description={modifier.Description}
-                equipmentName={rings[1].Name}
-                isOddRow={isOddRow}
-            />,
-        );
-        isOddRow = !isOddRow;
-    });
-
-    if (rings[1].ItemDiscovery > 0) {
-        activeEffects.push(
-            <ModifierDisplay
-                description={`Increase Item Discovery by ${rings[1].ItemDiscovery}`}
-                equipmentName={rings[1].Name}
-                isOddRow={isOddRow}
-            />,
-        );
-        isOddRow = !isOddRow;
-    }
-
-    rings[2].Modifiers.forEach((modifier) => {
-        activeEffects.push(
-            <ModifierDisplay
-                description={modifier.Description}
-                equipmentName={rings[2].Name}
-                isOddRow={isOddRow}
-            />,
-        );
-        isOddRow = !isOddRow;
-    });
-
-    if (rings[2].ItemDiscovery > 0) {
-        activeEffects.push(
-            <ModifierDisplay
-                description={`Increase Item Discovery by ${rings[2].ItemDiscovery}`}
-                equipmentName={rings[2].Name}
-                isOddRow={isOddRow}
-            />,
-        );
-        isOddRow = !isOddRow;
-    }
-
-    rings[3].Modifiers.forEach((modifier) => {
-        activeEffects.push(
-            <ModifierDisplay
-                description={modifier.Description}
-                equipmentName={rings[3].Name}
-                isOddRow={isOddRow}
-            />,
-        );
-        isOddRow = !isOddRow;
-    });
-
-    if (rings[3].ItemDiscovery > 0) {
-        activeEffects.push(
-            <ModifierDisplay
-                description={`Increase Item Discovery by ${rings[3].ItemDiscovery}`}
-                equipmentName={rings[3].Name}
-                isOddRow={isOddRow}
-            />,
-        );
-        // Nothing renders after the last discovery entry, so this final toggle is dead
-        // Stryker disable next-line AssignmentOperator,BooleanLiteral
-        isOddRow = !isOddRow;
-    }
-
-    return activeEffects;
+    return entries.map((entry, index) => (
+        <ModifierDisplay
+            key={index}
+            description={entry.description}
+            equipmentName={entry.equipmentName}
+            isOddRow={index % 2 === 0}
+        />
+    ));
 }
 
 /**

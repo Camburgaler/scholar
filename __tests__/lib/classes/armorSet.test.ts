@@ -305,6 +305,19 @@ describe("ArmorSet", () => {
                 for (const display of modifierDisplays) {
                     expect(display.type.name).toBe("ModifierDisplay");
                 }
+
+                expect(
+                    modifierDisplays.map((display) => display.props.description),
+                ).toEqual([
+                    "Increases health by 10%",
+                    "Increase Item Discovery by 10",
+                    "Increases stamina by 5%",
+                    "Increase Item Discovery by 20",
+                    "Increases strength by 5",
+                    "Increase Item Discovery by 5",
+                    "Increases dexterity by 3",
+                    "Increase Item Discovery by 15",
+                ]);
             });
 
             it("alternates odd rows between modifiers and item discovery entries", () => {
