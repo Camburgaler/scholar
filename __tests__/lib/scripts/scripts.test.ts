@@ -1,6 +1,8 @@
 import EquippedWeapon from "@/lib/classes/equippedWeapon";
-import { Chestpieces, Spells } from "@/lib/gameData";
+import { Chestpieces, Classes, Spells } from "@/lib/gameData";
+import type Armor from "@/lib/interfaces/armor";
 import { filterArmor, getArmorByName } from "@/lib/scripts/armor";
+import { getClassByName } from "@/lib/scripts/class";
 import { getSpellByName } from "@/lib/scripts/spell";
 import { getWeaponById, getWeaponByName } from "@/lib/scripts/weapon";
 import AttributeMap from "@/lib/types/attributeMap";
@@ -73,5 +75,53 @@ describe("armor scripts", () => {
             filtered.some((armor) => armor.Name === "Ironclad Armor"),
         ).toBe(false);
         expect(filtered.length).toBeLessThan(Chestpieces.length);
+    });
+
+    function makeArmor(
+        name: string,
+        requirements: Partial<AttributeMap<number>>,
+    ): Armor {
+        return {
+            Name: name,
+            Requirements: {
+                Strength: 0,
+                Dexterity: 0,
+                Intelligence: 0,
+                Faith: 0,
+                ...requirements,
+            },
+        } as Armor;
+    }
+
+    it.each([
+        ["Strength", { Strength: 20 }],
+        ["Dexterity", { Dexterity: 20 }],
+        ["Intelligence", { Intelligence: 20 }],
+        ["Faith", { Faith: 20 }],
+    ] as const)(
+        "excludes pieces that fail only the %s requirement",
+        (requirement, requirements) => {
+            const armorList = [
+                makeArmor(`Needs ${requirement}`, requirements),
+                makeArmor("Needs Nothing", {}),
+            ];
+
+            expect(
+                filterArmor(armorList, makeAttributes({ [requirement]: 10 }))
+                    .map((armor) => armor.Name),
+            ).toEqual(["Needs Nothing"]);
+        },
+    );
+});
+
+describe("class scripts", () => {
+    it("gets a class by name", () => {
+        const knight = Classes.find((candidate) => candidate.Name === "Knight")!;
+
+        expect(getClassByName("Knight")).toBe(knight);
+    });
+
+    it("returns undefined for an unknown class", () => {
+        expect(getClassByName("Not A Class")).toBeUndefined();
     });
 });

@@ -366,6 +366,8 @@ export default class WeaponSlots {
                 return "rightSecondary";
             case this.rightTertiary.id:
                 return "rightTertiary";
+            // An empty default returns undefined implicitly
+            // Stryker disable next-line ConditionalExpression
             default:
                 return undefined;
         }

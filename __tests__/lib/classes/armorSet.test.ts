@@ -305,6 +305,90 @@ describe("ArmorSet", () => {
                 for (const display of modifierDisplays) {
                     expect(display.type.name).toBe("ModifierDisplay");
                 }
+
+                expect(
+                    modifierDisplays.map((display) => display.props.description),
+                ).toEqual([
+                    "Increases health by 10%",
+                    "Increase Item Discovery by 10",
+                    "Increases stamina by 5%",
+                    "Increase Item Discovery by 20",
+                    "Increases strength by 5",
+                    "Increase Item Discovery by 5",
+                    "Increases dexterity by 3",
+                    "Increase Item Discovery by 15",
+                ]);
+            });
+
+            it("alternates odd rows between modifiers and item discovery entries", () => {
+                const armorSet = new ArmorSet();
+
+                armorSet.helmet.data.Modifiers = [
+                    {
+                        Description: "Helmet effect",
+                        TargetType: "attribute",
+                        Target: "health",
+                        Value: 0.1,
+                        Method: "multiplicative",
+                        SpEffect: "",
+                    },
+                ];
+                armorSet.helmet.data.ItemDiscovery = 3;
+
+                armorSet.chestpiece.data.Modifiers = [
+                    {
+                        Description: "Chest effect",
+                        TargetType: "attribute",
+                        Target: "stamina",
+                        Value: 0.05,
+                        Method: "multiplicative",
+                        SpEffect: "",
+                    },
+                ];
+                armorSet.chestpiece.data.ItemDiscovery = 7;
+
+                armorSet.gauntlets.data.Modifiers = [
+                    {
+                        Description: "Gauntlets effect",
+                        TargetType: "attribute",
+                        Target: "strength",
+                        Value: 5,
+                        Method: "additive",
+                        SpEffect: "",
+                    },
+                ];
+                armorSet.gauntlets.data.ItemDiscovery = 11;
+
+                armorSet.leggings.data.Modifiers = [
+                    {
+                        Description: "Leggings effect",
+                        TargetType: "attribute",
+                        Target: "dexterity",
+                        Value: 3,
+                        Method: "additive",
+                        SpEffect: "",
+                    },
+                ];
+                armorSet.leggings.data.ItemDiscovery = 15;
+
+                const modifierDisplays = armorSet.modifierDisplays;
+
+                expect(modifierDisplays).toHaveLength(8);
+                expect(
+                    modifierDisplays.map((display) => display.props.isOddRow),
+                ).toEqual([true, false, true, false, true, false, true, false]);
+                expect(modifierDisplays[1].props.description).toBe(
+                    "Increase Item Discovery by 3",
+                );
+                expect(modifierDisplays[3].props.description).toBe(
+                    "Increase Item Discovery by 7",
+                );
+                expect(modifierDisplays[5].props.description).toBe(
+                    "Increase Item Discovery by 11",
+                );
+                expect(modifierDisplays[7].props.description).toBe(
+                    "Increase Item Discovery by 15",
+                );
             });
         });
 
@@ -447,6 +531,32 @@ describe("ArmorSet", () => {
                 expect(armorSet.attributeModifier("Strength")).toBe(2);
                 expect(armorSet.attributeModifier("Dexterity")).toBe(3);
             });
+
+            it("ignores modifiers that do not target attributes", () => {
+                const armorSet = new ArmorSet();
+                armorSet.helmet.data.Modifiers = [
+                    {
+                        Description: "Increases Strength by 1",
+                        TargetType: "attribute",
+                        Target: "Strength",
+                        Value: 1,
+                        Method: "additive",
+                        SpEffect: "",
+                    },
+                ];
+                armorSet.chestpiece.data.Modifiers = [
+                    {
+                        Description: "Raises a stat",
+                        TargetType: "stat",
+                        Target: "Strength",
+                        Value: 99,
+                        Method: "additive",
+                        SpEffect: "",
+                    },
+                ];
+
+                expect(armorSet.attributeModifier("Strength")).toBe(1);
+            });
         });
 
         describe("thrustDefense", () => {
@@ -475,6 +585,24 @@ describe("ArmorSet", () => {
 
                 const thrustDefense = armorSet.thrustDefense(1);
                 expect(thrustDefense).toBe(34);
+            });
+
+            it("scales thrust defense with the physical defense value", () => {
+                const armorSet = new ArmorSet();
+
+                for (const [slot, intercept] of [
+                    ["helmet", 3],
+                    ["chestpiece", 6],
+                    ["gauntlets", 9],
+                    ["leggings", 12],
+                ] as const) {
+                    armorSet[slot].data.Defenses = {
+                        Thrust: { Slope: 0, Intercept: intercept },
+                    } as DefenseMap<SlopeIntercept>;
+                    armorSet[slot].data.DefenseScalingPhysical = 0.5;
+                }
+
+                expect(armorSet.thrustDefense(100)).toBe(230);
             });
         });
 
@@ -505,6 +633,24 @@ describe("ArmorSet", () => {
                 const slashDefense = armorSet.slashDefense(1);
                 expect(slashDefense).toBe(34);
             });
+
+            it("scales slash defense with the physical defense value", () => {
+                const armorSet = new ArmorSet();
+
+                for (const [slot, intercept] of [
+                    ["helmet", 3],
+                    ["chestpiece", 6],
+                    ["gauntlets", 9],
+                    ["leggings", 12],
+                ] as const) {
+                    armorSet[slot].data.Defenses = {
+                        Slash: { Slope: 0, Intercept: intercept },
+                    } as DefenseMap<SlopeIntercept>;
+                    armorSet[slot].data.DefenseScalingPhysical = 0.5;
+                }
+
+                expect(armorSet.slashDefense(100)).toBe(230);
+            });
         });
 
         describe("strikeDefense", () => {
@@ -533,6 +679,24 @@ describe("ArmorSet", () => {
 
                 const strikeDefense = armorSet.strikeDefense(1);
                 expect(strikeDefense).toBe(34);
+            });
+
+            it("scales strike defense with the physical defense value", () => {
+                const armorSet = new ArmorSet();
+
+                for (const [slot, intercept] of [
+                    ["helmet", 3],
+                    ["chestpiece", 6],
+                    ["gauntlets", 9],
+                    ["leggings", 12],
+                ] as const) {
+                    armorSet[slot].data.Defenses = {
+                        Strike: { Slope: 0, Intercept: intercept },
+                    } as DefenseMap<SlopeIntercept>;
+                    armorSet[slot].data.DefenseScalingPhysical = 0.5;
+                }
+
+                expect(armorSet.strikeDefense(100)).toBe(230);
             });
         });
     });

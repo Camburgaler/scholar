@@ -314,6 +314,34 @@ describe("EquippedWeapon", () => {
                 expect(weapon.baseDamage.Physical).toBe(60);
             }
         });
+
+        it("does not halve non-physical damage for other infusions", () => {
+            const weapon = EquippedWeapon.fromWeapon(
+                createMockWeapon({
+                    Infusions: [
+                        createMockInfusion({
+                            Name: "Magic",
+                            Damages: {
+                                Physical: { Intercept: 100, Slope: 10 },
+                                Magic: { Intercept: 40, Slope: 0 },
+                            } as AttackPowerTypeMap<SlopeIntercept>,
+                            DamageRates: {
+                                Physical: 1,
+                                Magic: 1,
+                                Lightning: 1,
+                                Fire: 1,
+                                Dark: 1,
+                            },
+                        }),
+                    ],
+                }),
+            );
+            weapon.infusionKey = "Magic";
+            weapon.reinforcementLevel = 2;
+
+            expect(weapon.baseDamage.Physical).toBe(60);
+            expect(weapon.baseDamage.Magic).toBe(40);
+        });
     });
 
     describe("scalingDamage", () => {
@@ -468,6 +496,32 @@ describe("EquippedWeapon", () => {
                 expect.anything(),
                 expect.anything(),
             );
+        });
+
+        it("skips the magic scaling pass for weapons without magic base damage", () => {
+            const weapon = EquippedWeapon.fromWeapon(
+                createMockWeapon({
+                    Infusions: [
+                        createMockInfusion({
+                            Damages: {
+                                Physical: { Intercept: 100, Slope: 0 },
+                            } as AttackPowerTypeMap<SlopeIntercept>,
+                            DamageRates: {
+                                Physical: 1,
+                            } as AttackPowerTypeMap<number>,
+                        }),
+                    ],
+                }),
+            );
+
+            const damages = weapon.scalingDamage(
+                {} as AttributeMap<number>,
+                new ArmorSet(),
+                createMockRings(),
+                new WeaponSlots(),
+            );
+
+            expect(damages.Magic).toBe(0);
         });
     });
 

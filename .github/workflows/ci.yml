@@ -38,3 +38,43 @@ jobs:
                       reports/vitest/
                   if-no-files-found: warn
                   retention-days: 14
+
+    mutation:
+        name: Mutation testing (${{ matrix.shard.name }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                shard:
+                    - name: stat calculation
+                      mutate: "lib/scripts/statCalculation.ts"
+                    - name: classes
+                      mutate: "lib/classes/**/*.ts,lib/classes/**/*.tsx"
+                    - name: reducers
+                      mutate: "lib/reducers/**/*.ts,lib/reducers/**/*.tsx"
+                    - name: scripts
+                      mutate: "lib/scripts/**/*.ts,lib/scripts/**/*.tsx,!lib/scripts/statCalculation.ts"
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@v4
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Run mutation shard
+              run: npm run mutation:shard -- "${{ matrix.shard.mutate }}"
+
+            - name: Upload mutation report
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: mutation-report-${{ matrix.shard.name }}
+                  path: reports/mutation/
+                  if-no-files-found: warn
+                  retention-days: 14

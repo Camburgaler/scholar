@@ -1,0 +1,28 @@
+{
+    "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+    "packageManager": "npm",
+    "testRunner": "vitest",
+    "reporters": [
+        "html",
+        "clear-text",
+        "progress",
+        "json"
+    ],
+    "coverageAnalysis": "perTest",
+    "ignoreStatic": true,
+    "mutate": [
+        "lib/scripts/**/*.{ts,tsx}",
+        "lib/classes/**/*.{ts,tsx}",
+        "lib/reducers/**/*.{ts,tsx}",
+        "!lib/**/*.d.ts"
+    ],
+    "thresholds": {
+        "high": 100,
+        "low": 90,
+        "break": 90
+    },
+    "incremental": true,
+    "incrementalFile": "stryker-incremental.json",
+    "tempDirName": "reports/stryker-tmp",
+    "timeoutMS": 60000
+}
