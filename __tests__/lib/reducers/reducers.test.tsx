@@ -232,6 +232,43 @@ describe("weaponSorting reducer", () => {
         expect(screen.getByText("reinforcement:5")).toBeTruthy();
         expect(screen.getByText("requirements:true")).toBeTruthy();
     });
+
+    function DefaultsHarness() {
+        const config = useWeaponSorting();
+
+        return (
+            <>
+                <p>{`infusions:${JSON.stringify(config.enabledInfusions)}`}</p>
+                <p>{`damageTypes:${JSON.stringify(config.enabledDamageTypes)}`}</p>
+                <p>{`categories:${JSON.stringify(config.enabledCategories)}`}</p>
+            </>
+        );
+    }
+
+    it("starts with every infusion and damage type enabled", () => {
+        renderWithProviders(<DefaultsHarness />);
+
+        expect(
+            screen.getByText(
+                'infusions:{"Standard":true,"Magic":true,"Fire":true,"Lightning":true,"Dark":true,"Poison":true,"Bleed":true,"Raw":true,"Enchanted":true,"Mundane":true}',
+            ),
+        ).toBeTruthy();
+        expect(
+            screen.getByText(
+                'damageTypes:{"Physical":true,"Magic":true,"Fire":true,"Lightning":true,"Dark":true,"Poison":true,"Bleed":true,"Petrify":true,"Curse":true}',
+            ),
+        ).toBeTruthy();
+    });
+
+    it("starts with melee categories enabled and ranged, shield, and catalyst categories disabled", () => {
+        renderWithProviders(<DefaultsHarness />);
+
+        expect(
+            screen.getByText(
+                'categories:{"Axe":true,"Claw":true,"Curved Greatsword":true,"Curved Sword":true,"Dagger":true,"Fist":true,"Greataxe":true,"Great Hammer":true,"Greatsword":true,"Halberd":true,"Hammer":true,"Katana":true,"Lance":true,"Scythe":true,"Spear":true,"Straight Sword":true,"Thrusting Sword":true,"Twinblade":true,"Ultra Greatsword":true,"Whip":true,"Bow":false,"Crossbow":false,"Greatbow":false,"Small Shield":false,"Standard Shield":false,"Greatshield":false,"Staff":false,"Chime":false,"Hands":false}',
+            ),
+        ).toBeTruthy();
+    });
 });
 
 describe("equippedArmorSet reducer", () => {
