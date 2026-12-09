@@ -315,6 +315,26 @@ describe("calculateStatFromAttributes", () => {
             ).toBe(162);
         });
 
+        it("steps by 1 in the middle tier between 116 and 126", () => {
+            expect(
+                calculateStatFromAttributes("SpellCastingSpeed", {
+                    Attunement: 126,
+                    Faith: 0,
+                    Intelligence: 0,
+                } as AttributeMap<number>),
+            ).toBe(156);
+        });
+
+        it("rounds a fractional contribution up to a whole increment", () => {
+            expect(
+                calculateStatFromAttributes("SpellCastingSpeed", {
+                    Attunement: 1,
+                    Faith: 0,
+                    Intelligence: 0,
+                } as AttributeMap<number>),
+            ).toBe(37);
+        });
+
         it("stays at the base value without any contribution", () => {
             expect(
                 calculateStatFromAttributes(

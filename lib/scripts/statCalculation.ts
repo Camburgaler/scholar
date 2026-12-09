@@ -72,29 +72,20 @@ function calculateCastingSpeed(
     faith: number,
     intelligence: number,
 ): number {
-    // Casting Speed increases by 2 until it is 115.
+    // Casting Speed increases by 2 until it is 115 (115 is unreachable from even values),
+    // by 1 between 115 and 126, and by 0.5 afterwards.
     // Casting speed will increase for every 2 points in Attunement, or 4 points in Faith or Intelligence.
-    // Between 115 and 126 Casting Speed rises by 1 for same amount as above.
-    // From 126 it needs two times more than above to rise by 1.
-
-    let castingSpeed = 0;
     const attributeContribution = attunement / 2 + faith / 4 + intelligence / 4;
+    const increments = Math.max(0, Math.ceil(attributeContribution));
 
-    for (let i = 0; i < attributeContribution; i++) {
-        // Casting speed only holds even values here, so 115 is unreachable
-        // Stryker disable next-line EqualityOperator
-        if (castingSpeed < 115) {
-            castingSpeed += 2;
-        } else if (castingSpeed < 126) {
-            castingSpeed += 1;
-        } else {
-            castingSpeed += 0.5;
-        }
-    }
+    // 58 increments of +2 reach 116, then 10 increments of +1 reach 126
+    const castingSpeed =
+        Math.min(increments, 58) * 2 +
+        Math.min(Math.max(increments - 58, 0), 10) +
+        Math.max(increments - 68, 0) * 0.5;
 
     // Remove decimal
-    castingSpeed = Math.floor(castingSpeed);
-    return castingSpeed;
+    return Math.floor(castingSpeed);
 }
 
 /**
